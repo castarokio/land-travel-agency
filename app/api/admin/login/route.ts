@@ -3,6 +3,10 @@ import { createAdminSessionToken, adminSessionCookie } from "@/lib/admin/session
 import { validateAdminCredentials } from "@/lib/admin/auth";
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production" && !process.env.ADMIN_SESSION_SECRET) {
+    return NextResponse.json({ error: "This sign-in method is unavailable." }, { status: 404 });
+  }
+
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email : "";
   const password = typeof body?.password === "string" ? body.password : "";

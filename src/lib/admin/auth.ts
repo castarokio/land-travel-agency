@@ -38,7 +38,7 @@ export async function validateAdminCredentials(email: string, password: string) 
 
   const envEmail = fallbackAdmin.email.toLowerCase();
   const envUsername = fallbackAdmin.username.toLowerCase();
-  const envPassword = process.env.ADMIN_PASSWORD ?? "landtravel-admin-2026";
+  const envPassword = process.env.ADMIN_PASSWORD ?? (process.env.NODE_ENV === "production" ? undefined : "landtravel-admin-2026");
   const envPasswordHash = process.env.ADMIN_PASSWORD_HASH;
   const passwordMatches = envPasswordHash
     ? await bcrypt.compare(password, envPasswordHash)

@@ -95,7 +95,10 @@ export default function AdminPage() {
       `)
       .eq("role", "client")
       .order("created_at", { ascending: false });
-    setStudents(clients || []);
+    setStudents((clients ?? []).map((client) => ({
+      ...client,
+      client_profiles: Array.isArray(client.client_profiles) ? client.client_profiles[0] : client.client_profiles,
+    })));
 
     // 3. Fetch universities
     const { data: unis, error: universitiesError } = await supabase
@@ -351,7 +354,7 @@ export default function AdminPage() {
   const inquiryCounts = { new: 0, contacted: 0, archived: 0 };
   for (const inquiry of inquiries) inquiryCounts[inquiryStatus(inquiry.status)] += 1;
   const filteredInquiries = inquiries.filter((item) => matches(item.name, item.phone, item.email, inquiryService(item.service_type), item.destination_or_package, item.message));
-  const filteredStudents = students.filter((item) => matches(item.name, item.email, item.client_profiles?.[0]?.dossier_number));
+  const filteredStudents = students.filter((item) => matches(item.name, item.email, item.client_profiles?.dossier_number));
   const filteredUniversities = universities.filter((item) => matches(item.name, item.country, item.city));
   const filteredPackages = packages.filter((item) => matches(item.title, offerTypeLabels[item.type], offerStatusLabels[item.status], item.duration, item.id));
   function openSection(tab: AdminTab) {
@@ -431,7 +434,7 @@ export default function AdminPage() {
               {filteredStudents.length === 0 && <p className={styles.empty}>Aucun dossier étudiant trouvé.</p>}
               {filteredStudents.map((student) => {
                 const isSelected = selectedStudent?.id === student.id;
-                const dNum = student.client_profiles?.[0]?.dossier_number;
+                const dNum = student.client_profiles?.dossier_number;
                 return (
                   <button
                     key={student.id}
@@ -444,7 +447,7 @@ export default function AdminPage() {
                     <span className={styles.studentIdentity}>
                       <strong>{student.name}</strong><small>{student.email}</small>
                       <span className={styles.studentMetadata}>
-                        {dNum && <span>#{dNum}</span>}<span>{inquiryService(student.client_profiles?.[0]?.selected_service)}</span>
+                        {dNum && <span>#{dNum}</span>}<span>{inquiryService(student.client_profiles?.selected_service)}</span>
                       </span>
                     </span>
                   </button>
@@ -463,7 +466,7 @@ export default function AdminPage() {
                 <Card hoverable={false} className={cn(styles.surface, styles.dossier)}>
                   <div className={styles.dossierHeading}>
                     <span className={styles.dossierNumber}>
-                      {selectedStudent.client_profiles?.[0]?.dossier_number ? "Dossier #" + selectedStudent.client_profiles[0].dossier_number : "Dossier étudiant"}
+                      {selectedStudent.client_profiles?.dossier_number ? "Dossier #" + selectedStudent.client_profiles.dossier_number : "Dossier étudiant"}
                     </span>
                     <h3 className={styles.dossierTitle}>
                       Candidature de {selectedStudent.name}
@@ -482,21 +485,16 @@ export default function AdminPage() {
                     {studentDocs.length === 0 ? (
                       <p className="text-muted-foreground text-center italic text-xs py-6">Aucun document téléversé pour le moment.</p>
                     ) : (
-                      studentDocs.map((doc) => {
-                        const fileUrlPath = doc.file_url
-                          ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/dossiers/${doc.file_url}`
-                          : null;
-
-                        return (
+                      studentDocs.map((doc) => (
                           <div key={doc.id} className={styles.documentRow}>
                             <div className={styles.documentIdentity}>
                               <span><FileText size={17} aria-hidden="true" /></span>
                               <div><strong>{doc.name}</strong><small>{doc.category}</small></div>
                             </div>
                             <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-                              {fileUrlPath ? (
+                              {doc.file_url ? (
                                 <a
-                                  href={fileUrlPath}
+                                  href={`/api/admin/documents/${doc.id}/file`}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="px-3 py-1.5 bg-white border border-[#E9E9E9] rounded-lg text-[#666666] hover:bg-[#FAFAFA] hover:text-[#111111] transition-colors font-bold flex items-center gap-1.5"
@@ -536,8 +534,7 @@ export default function AdminPage() {
                               )}
                             </div>
                           </div>
-                        );
-                      })
+                      ))
                     )}
                   </div>
                 </Card>

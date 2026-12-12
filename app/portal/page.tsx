@@ -117,19 +117,20 @@ export default function PortalPage() {
         .eq("id", session.user.id)
         .single();
       
+      const clientProfile = Array.isArray(prof?.client_profiles) ? prof.client_profiles[0] : prof?.client_profiles;
       let advisorName = "Non assigné";
-      if (prof?.client_profiles?.[0]?.assigned_advisor_id) {
+      if (clientProfile?.assigned_advisor_id) {
         const { data: adv } = await supabase
           .from("profiles")
           .select("name")
-          .eq("id", prof.client_profiles[0].assigned_advisor_id)
+          .eq("id", clientProfile.assigned_advisor_id)
           .single();
         advisorName = adv?.name || "Non assigné";
       }
 
       const fullProfile = {
         ...prof,
-        client_profiles: prof?.client_profiles?.[0] || null,
+        client_profiles: clientProfile ?? null,
         advisorName
       };
       setProfile(fullProfile);
@@ -280,8 +281,7 @@ export default function PortalPage() {
         const { data: uploadData, error: uploadError } = await supabase.storage
           .from("dossiers")
           .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: true,
+            cacheControl: "0",
           });
 
         if (uploadError) throw uploadError;
@@ -342,8 +342,11 @@ export default function PortalPage() {
     e.preventDefault();
     if (!newMsg.trim() || !user || !profile) return;
 
-    const advisorId = profile.client_profiles?.assigned_advisor_id;
-    const recipientId = advisorId || "00000000-0000-0000-0000-000000000000"; // default admin UUID
+    const recipientId = profile.client_profiles?.assigned_advisor_id;
+    if (!recipientId) {
+      triggerToast("Un conseiller doit être assigné à votre dossier pour recevoir vos messages.");
+      return;
+    }
 
     const messageText = newMsg;
     setNewMsg("");
