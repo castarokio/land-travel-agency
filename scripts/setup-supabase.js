@@ -1,7 +1,7 @@
 const { createClient } = require("@supabase/supabase-js");
 
-const supabaseUrl = "https://pwntwrtycgqxjeryezpr.supabase.co";
-const serviceRoleKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3bnR3cnR5Y2dxeGplcnllenByIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mzc3ODM0MSwiZXhwIjoyMDk5MzU0MzQxfQ.2x_EyRCLfbYw_IxbkNFyaUDsmFZjgP-CWDCMM1FDJMI";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 async function createBucket(supabase, bucketName) {
   try {
@@ -27,13 +27,16 @@ async function createBucket(supabase, bucketName) {
 }
 
 async function main() {
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error("Renseignez NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY pour cette instance.");
+  }
   console.log("Connecting to Supabase Admin client...");
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
 
   await createBucket(supabase, "dossiers");
-  await createBucket(supabase, "assets");
+  // The catalog migration creates and configures the assets bucket.
 }
 
-main();
+main().catch((error) => { console.error(error.message); process.exitCode = 1; });

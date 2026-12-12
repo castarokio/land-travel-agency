@@ -15,21 +15,21 @@ const hiddenPrefixes = [
 ];
 
 const labelMap: Record<string, string> = {
-  about: "About",
+  about: "À propos",
   contact: "Contact",
   faq: "FAQ",
-  offers: "Offers",
+  offers: "Offres",
   omra: "Omra",
-  privacy: "Privacy",
+  privacy: "Confidentialité",
   services: "Services",
-  "study-abroad": "Study Abroad",
-  terms: "Terms",
-  tourism: "Tourism",
-  universities: "Universities",
+  "study-abroad": "Études à l’étranger",
+  terms: "Conditions générales",
+  tourism: "Tourisme",
+  universities: "Universités",
   destination: "Destination",
   destinations: "Destinations",
   international: "International",
-  local: "Local",
+  local: "Circuits en Algérie",
 };
 
 function formatSegment(segment: string) {
@@ -51,9 +51,9 @@ export function RouteBreadcrumb() {
   const segments = pathname.split("/").filter(Boolean);
 
   return (
-    <div className="route-breadcrumb-shell" aria-label="Current page path">
-      <nav className="route-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/" className="route-breadcrumb-home" aria-label="Home">
+    <div className="route-breadcrumb-shell">
+      <nav className="route-breadcrumb" aria-label="Fil d’Ariane">
+        <Link href="/" className="route-breadcrumb-home" aria-label="Accueil">
           <Home size={18} aria-hidden="true" />
         </Link>
         {segments.map((segment, index) => {

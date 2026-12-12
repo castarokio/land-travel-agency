@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { navItems } from "@/data/navigation";
+import type { SiteIdentity, WebsiteContent } from "@/lib/site-editor/model";
 import { Logo } from "@/components/Logo";
 import { MobileMenu } from "./MobileMenu";
 
@@ -19,7 +19,7 @@ const menuTransition = {
   restSpeed: 0.001
 } as const;
 
-export function Header() {
+export function Header({ brand, navigation }: { brand: SiteIdentity; navigation: WebsiteContent["navigation"] }) {
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -89,13 +89,13 @@ export function Header() {
     <>
       <header className={`site-header${scrolled ? " header-scrolled" : ""}${hidden ? " header-hidden" : ""}${open ? " header-open" : ""}`}>
         <div className="container header-inner">
-          <Link href="/" className="brand-link" aria-label="Land Travel accueil">
-            <Logo />
+          <Link href="/" className="brand-link" aria-label={brand.name + " accueil"}>
+            <Logo name={brand.name} src={brand.logo} />
           </Link>
 
           <nav className="desktop-nav" aria-label="Navigation principale">
             <div className="desktop-menu-pill" onMouseLeave={() => setActiveMenu(null)}>
-              {navItems.map((item) => (
+              {navigation.desktop.map((item) => (
                 <div
                   className="nav-item-wrapper"
                   key={item.label}
@@ -155,9 +155,9 @@ export function Header() {
             <Link className="login-link" href="/login">
               Connexion
             </Link>
-            <Link className="button button-small" href="/signup">
-              Start your journey
-            </Link>
+            {navigation.button.href && <Link className="button button-small" href={navigation.button.href}>
+              {navigation.button.label}
+            </Link>}
           </div>
 
           <button
@@ -174,7 +174,7 @@ export function Header() {
       </header>
 
       {/* Render the modular Mobile Menu Drawer */}
-      <MobileMenu isOpen={open} onClose={() => setOpen(false)} />
+      <MobileMenu brand={brand} navigation={navigation} isOpen={open} onClose={() => setOpen(false)} />
     </>
   );
 }

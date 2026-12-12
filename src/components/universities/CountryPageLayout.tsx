@@ -1,4 +1,5 @@
 "use client";
+import { OfferRequestForm } from "@/components/offers/OfferRequestForm";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -27,6 +28,8 @@ import { createWhatsappLink } from "@/lib/whatsapp";
 import styles from "./CountryPageLayout.module.css";
 
 interface CountryPageLayoutProps {
+  agency: { name: string; whatsapp: string };
+  accepting: boolean;
   countryInfo: {
     id: string;
     name: string;
@@ -125,10 +128,10 @@ function FactItem({
   );
 }
 
-export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryPageLayoutProps) {
+export function CountryPageLayout({ countryInfo, detail, countryUnis, agency, accepting }: CountryPageLayoutProps) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const applyHref = createWhatsappLink(
-    `Bonjour Land Travel, je souhaite lancer la procédure pour étudier en ${countryInfo.name}.`
+    `Bonjour ${agency.name}, je souhaite lancer la procédure pour étudier en ${countryInfo.name}.`, agency.whatsapp
   );
 
   const facts = [
@@ -153,7 +156,7 @@ export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryP
             <ArrowLeft size={16} aria-hidden="true" />
             Études à l&apos;étranger
           </Link>
-          <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
+          <nav aria-label="Fil d’Ariane" className={styles.breadcrumbs}>
             <Link href="/">Accueil</Link>
             <ChevronRight size={14} aria-hidden="true" />
             <Link href={routes.studyAbroad}>Pays d&apos;études</Link>
@@ -173,7 +176,7 @@ export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryP
             />
             <div className={styles.heroChips}>
               <span>{detail.category ?? "Étudier à l'étranger"}</span>
-              <span>{detail.status ?? detail.discountBadge}</span>
+              <span>{accepting ? detail.status ?? detail.discountBadge : "Demandes fermées"}</span>
               <span>{detail.level}</span>
             </div>
             <div className={styles.heroTitleCard}>
@@ -192,27 +195,26 @@ export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryP
           <aside className={styles.applyCard} aria-label={`Dossier pour étudier en ${countryInfo.name}`}>
             <div>
               <p className={styles.kicker}>{detail.category ?? "Étudier à l'étranger"}</p>
-              <h2>{title}</h2>
-              <p>{detail.serviceSubtitle ?? detail.description}</p>
+              <h2>Préparer ma candidature</h2>
             </div>
 
             <div className={styles.applyFacts}>
-              <FactItem icon={CircleDollarSign} label="Prix" value={detail.agencyFee} />
+              <FactItem icon={CircleDollarSign} label="Frais d’accompagnement" value={detail.agencyFee} />
               <FactItem icon={Landmark} label="Pays" value={countryInfo.name} />
               <FactItem icon={School} label="Format" value={detail.format ?? "En ligne"} />
             </div>
 
             <div className={styles.priceBox}>
-              <span>Prix</span>
+              <span>Frais d’accompagnement</span>
               <div>
                 <strong>{detail.agencyFee}</strong>
               </div>
             </div>
 
-            <a href={applyHref} target="_blank" rel="noreferrer" className={styles.primaryAction}>
+            {accepting ? <a href="#candidature-etudes" className={styles.primaryAction}>
               <MessageCircle size={17} aria-hidden="true" />
               Postuler maintenant
-            </a>
+            </a> : <p>Les candidatures sont actuellement fermées.</p>}
           </aside>
         </section>
 
@@ -367,6 +369,7 @@ export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryP
                       <div className={styles.universityImage}>
                         <Image
                           src={university.image ?? countryInfo.image}
+                          unoptimized={Boolean(university.image?.startsWith("http"))}
                           alt={university.name}
                           fill
                           sizes="(min-width: 900px) 360px, 100vw"
@@ -412,6 +415,11 @@ export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryP
                 })}
               </div>
             </section>
+            {accepting && <section id="candidature-etudes" className={styles.sideCard} aria-labelledby="study-application-title">
+              <h2 id="study-application-title">Votre candidature</h2>
+              <OfferRequestForm type="study" id={countryInfo.id} />
+              {agency.whatsapp && <a href={applyHref} target="_blank" rel="noreferrer" className={styles.secondaryAction}>Parler à l’agence sur WhatsApp</a>}
+            </section>}
           </main>
 
           <aside className={styles.sideColumn}>
@@ -420,15 +428,15 @@ export function CountryPageLayout({ countryInfo, detail, countryUnis }: CountryP
               <h2>{title}</h2>
               <div className={styles.summaryBadges}>
                 <span>{detail.category ?? "Étudier à l'étranger"}</span>
-                <span>{detail.status ?? "Ouvert"}</span>
+                <span>{accepting ? detail.status ?? "Ouvert" : "Demandes fermées"}</span>
               </div>
               <div className={styles.scoreRow}>
                 <strong>{detail.agencyFee}</strong>
               </div>
               <p>Des documents obligatoires sont demandés pour ce service.</p>
-              <a href={applyHref} target="_blank" rel="noreferrer" className={styles.secondaryAction}>
+              {accepting ? <a href="#candidature-etudes" className={styles.secondaryAction}>
                 Postuler maintenant
-              </a>
+              </a> : <p>Les candidatures sont actuellement fermées.</p>}
             </section>
 
             <section className={styles.mapCard}>

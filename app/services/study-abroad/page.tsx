@@ -1,3 +1,1 @@
-import StudyAbroadPage from "@/app/study-abroad/page";
-
-export default StudyAbroadPage;
+export { default, generateMetadata } from "@/app/study-abroad/page";

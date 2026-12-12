@@ -2,38 +2,39 @@ import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin } from "lucide-react";
 import { siteConfig } from "@/data/site";
+import type { SiteIdentity } from "@/lib/site-editor/model";
 import styles from "./ClosingSection.module.css";
 
 const services = [
-  { label: "Tour Packages", href: "/services/tourism/international" },
-  { label: "Study Abroad", href: "/services/study-abroad" },
-  { label: "Visa Assistance", href: "/services" },
-  { label: "Flight Booking", href: "/contact" },
+  { label: "Circuits et séjours", href: "/services/tourism" },
+  { label: "Études à l’étranger", href: "/services/study-abroad" },
+  { label: "Assistance visa", href: "/services" },
+  { label: "Réservation de vols", href: "/contact" },
 ];
 
 const destinations = [
-  { label: "Türkiye", href: "/universities/turkey" },
+  { label: "Turquie", href: "/universities/turkey" },
   { label: "Dubai", href: "/services/tourism/international" },
-  { label: "Malaysia", href: "/universities/malaysia" },
+  { label: "Malaisie", href: "/universities/malaysia" },
   { label: "France", href: "/universities/france" },
 ];
 
 const legalLinks = [
-  { label: "Terms & Conditions", href: "/terms" },
-  { label: "Privacy", href: "/privacy" },
-  { label: "Services/Offers", href: "/offers" },
+  { label: "Conditions générales", href: "/terms" },
+  { label: "Confidentialité", href: "/privacy" },
+  { label: "Nos offres", href: "/offers" },
   { label: "Contact", href: "/contact" },
   { label: "FAQ", href: "/faq" },
 ];
 
-export function ClosingSection() {
+export function ClosingSection({ brand = { ...siteConfig.contact, ...siteConfig.contact.social, name: siteConfig.name, logo: "/assets/landtravel-logo.png" } }: { brand?: Pick<SiteIdentity, "email" | "name" | "logo" | "instagram" | "linkedin" | "facebook"> } = {}) {
   const currentYear = new Date().getFullYear();
 
   return (
     <footer className={styles.closingSection} aria-labelledby="closing-section-title">
       <div className={styles.content}>
         <div className={styles.directory}>
-          <nav aria-label="Footer services">
+          <nav aria-label="Services en pied de page">
             <span className={styles.columnLabel}>Services</span>
             <div className={styles.directoryList}>
               {services.map((item) => (
@@ -44,7 +45,7 @@ export function ClosingSection() {
             </div>
           </nav>
 
-          <nav aria-label="Footer destinations">
+          <nav aria-label="Destinations en pied de page">
             <span className={styles.columnLabel}>Destinations</span>
             <div className={styles.directoryList}>
               {destinations.map((item) => (
@@ -57,18 +58,18 @@ export function ClosingSection() {
 
           <div className={styles.contactColumn}>
             <span className={styles.columnLabel}>Contact</span>
-            <a className={styles.emailLink} href={`mailto:${siteConfig.contact.email}`}>
-              {siteConfig.contact.email}
+            <a className={styles.emailLink} href={`mailto:${brand.email}`}>
+              {brand.email}
             </a>
-            <Link className={styles.showreel} href="/about" aria-label="Watch our story">
+            <Link className={styles.showreel} href="/about" aria-label="Découvrir l’agence">
               <Image src="/assets/hero-study-consultation.webp" alt="" fill sizes="240px" />
-              <span>Watch our story</span>
+              <span>Découvrir l’agence</span>
             </Link>
           </div>
         </div>
 
         <div className={styles.utilityRow}>
-          <nav className={styles.legalNav} aria-label="Footer legal links">
+          <nav className={styles.legalNav} aria-label="Liens utiles">
             {legalLinks.map((item) => (
               <Link className={styles.legalLink} href={item.href} key={item.label}>
                 {item.label}
@@ -82,7 +83,8 @@ export function ClosingSection() {
       <div className={styles.wordmarkWrap}>
         <div className={styles.wordmarkLockup}>
           <Image
-            src="/assets/landtravel-logo.png"
+            src={brand.logo || "/assets/landtravel-logo.png"}
+            unoptimized={Boolean(brand.logo && brand.logo !== "/assets/landtravel-logo.png")}
             alt=""
             width={1254}
             height={1254}
@@ -93,7 +95,7 @@ export function ClosingSection() {
             id="closing-section-title"
             className={`${styles.wordmark} text-[clamp(62px,12vw,170px)] font-bold leading-[0.8] tracking-[-0.07em]`}
           >
-            LAND TRAVEL
+            {brand.name.toLocaleUpperCase('fr')}
           </h2>
         </div>
       </div>
@@ -103,7 +105,7 @@ export function ClosingSection() {
         <div className={styles.socials} aria-label="Social links">
           <a
             className={styles.socialLink}
-            href={siteConfig.contact.social.instagram}
+            href={brand.instagram}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
@@ -112,7 +114,7 @@ export function ClosingSection() {
           </a>
           <a
             className={styles.socialLink}
-            href={siteConfig.contact.social.linkedin}
+            href={brand.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -121,7 +123,7 @@ export function ClosingSection() {
           </a>
           <a
             className={styles.socialLink}
-            href={siteConfig.contact.social.facebook}
+            href={brand.facebook}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"
@@ -132,7 +134,7 @@ export function ClosingSection() {
         <Link className={styles.ctaRailLink} href="/services/tourism/international" aria-label="Find your next destination">
           <span className={styles.ctaText}>Find your next destination</span>
         </Link>
-        <span className={styles.copyright}>© {currentYear} Land Travel.</span>
+        <span className={styles.copyright}>© {currentYear} {brand.name}.</span>
       </div>
     </footer>
   );

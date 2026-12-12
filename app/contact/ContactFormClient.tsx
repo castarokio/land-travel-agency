@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./contact.module.css";
 
-export function ContactFormClient() {
+export function ContactFormClient({ agencyName }: { agencyName: string }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
@@ -16,6 +16,21 @@ export function ContactFormClient() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const requestType = query.get("service");
+    const university = query.get("university")?.trim();
+    const destination = query.get("destination")?.trim();
+    if (requestType === "study-abroad") {
+      setService("Études à l’étranger");
+      if (university) setMessage("Je souhaite obtenir des informations sur " + university + ".");
+    }
+    if (requestType === "tourism") {
+      setService("Tourisme");
+      if (destination) setMessage("Je souhaite demander un devis pour " + destination + ".");
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +56,7 @@ export function ContactFormClient() {
       });
 
       if (error) {
-        setErrorMsg(error.message);
+        setErrorMsg("La demande n’a pas pu être envoyée. Vous pouvez réessayer ou appeler l’agence.");
         setIsSubmitting(false);
         return;
       }
@@ -91,7 +106,7 @@ export function ContactFormClient() {
           Demande Envoyée !
         </h3>
         <p style={{ fontSize: "14px", color: "#4b5563", lineHeight: "1.6", marginBottom: "24px" }}>
-          Merci pour votre message. Un conseiller Land Travel prendra contact avec vous dans les plus brefs délais.
+          Merci pour votre message. Un conseiller de {agencyName} prendra contact avec vous dans les plus brefs délais.
         </p>
         <button
           onClick={() => setIsSubmitted(false)}
@@ -108,8 +123,8 @@ export function ContactFormClient() {
   return (
     <form onSubmit={handleSubmit} className={styles.formCard}>
       {errorMsg && (
-        <div style={{
-          color: "#ef4444",
+        <div role="alert" style={{
+          color: "#a12424",
           backgroundColor: "rgba(239, 68, 68, 0.08)",
           border: "1px solid rgba(239, 68, 68, 0.16)",
           borderRadius: "12px",

@@ -1,3 +1,1 @@
-import TourismPage from "@/app/tourism/page";
-
-export default TourismPage;
+export { default, generateMetadata } from "@/app/tourism/page";

@@ -62,7 +62,7 @@ function bindHover(
   return cleanups;
 }
 
-export function SiteInteractions() {
+export function SiteInteractions({ whatsapp = '' }: { whatsapp?: string } = {}) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const pathname = usePathname();
@@ -150,8 +150,8 @@ export function SiteInteractions() {
       {/* Floating Buttons Bar */}
       <div className="fixed bottom-6 right-6 z-40 flex flex-col items-center gap-3">
         {/* WhatsApp Button */}
-        <a
-          href="https://wa.me/2137856342788"
+        {whatsapp && <a
+          href={"https://wa.me/" + whatsapp.replace(/\D/g, "")}
           target="_blank"
           rel="noopener noreferrer"
           className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
@@ -173,7 +173,7 @@ export function SiteInteractions() {
           <span className="pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 scale-75 rounded bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-200 group-hover:scale-100 group-hover:opacity-100 whitespace-nowrap">
             Discuter avec nous
           </span>
-        </a>
+        </a>}
 
         {/* Scroll To Top Button with Progress Ring */}
         {showScrollTop && (

@@ -7,8 +7,8 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <main className={styles.page}>
-      <div className={styles.shell}>
+    <main className={styles.page} lang="en">
+      <div className={styles.reading}>
         <p className={styles.eyebrow}>Legal</p>
         <h1 className={styles.title}>Terms & Conditions</h1>
         <p className={styles.intro}>
@@ -16,7 +16,7 @@ export default function TermsPage() {
           They are written to keep expectations clear before any file preparation or booking begins.
         </p>
 
-        <div className={styles.grid}>
+        <div className={styles.document}>
           <section className={styles.panel}>
             <h2>Service scope</h2>
             <p>

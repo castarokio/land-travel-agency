@@ -111,6 +111,7 @@ export interface University {
 
 export interface Package {
   id: string;
+  acceptingInquiries?: boolean;
   title: string;
   price: string;
   duration: string;
@@ -123,6 +124,7 @@ export interface Package {
 
 export interface OmraPackage {
   id: string;
+  acceptingInquiries?: boolean;
   name: string;
   priceRange: string;
   duration: string;
@@ -130,6 +132,7 @@ export interface OmraPackage {
   hotelMadinah: string;
   image: string;
   features: string[];
+  description?: string;
 }
 
 export interface Testimonial {

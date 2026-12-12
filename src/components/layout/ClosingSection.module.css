@@ -1,8 +1,8 @@
 .closingSection {
   overflow: hidden;
   border-radius: 0 0 16px 16px;
-  background: #0a0a0a;
-  color: #f7f7f7;
+  background: var(--land-navy);
+  color: #f7faff;
   font-family: Inter, "Helvetica Neue", Arial, sans-serif;
 }
 

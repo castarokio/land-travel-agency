@@ -1,3 +1,5 @@
+import { readWebsite, websiteMetadata } from "@/lib/site-editor/public";
+import { SiteBlocks } from "@/components/layout/SiteBlocks";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -15,13 +17,16 @@ import { getSiteConfig } from "@/lib/content/public-content";
 import styles from "./contact.module.css";
 import { ContactFormClient } from "./ContactFormClient";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "Contact | Land Travel Agency",
   description: "Contactez Land Travel pour vos projets d'études, tourisme et Omra.",
 };
 
+export const generateMetadata = () => websiteMetadata("contact", defaultMetadata);
+
 export default async function ContactPage() {
-  const siteConfig = await getSiteConfig();
+  const [{ pages, brand }, siteConfig] = await Promise.all([readWebsite(), getSiteConfig()]);
+  const copy = pages.contact;
   const mapEmbedUrl =
     "https://www.openstreetmap.org/export/embed.html?bbox=4.026%2C36.68%2C4.09%2C36.735&layer=mapnik&marker=36.7118%2C4.0459";
   const contactCards = [
@@ -34,18 +39,21 @@ export default async function ContactPage() {
     {
       title: "Téléphone",
       value: siteConfig.contact.phone,
+      href: "tel:" + siteConfig.contact.phone.replace(/[^+\d]/g, ""),
       text: "Appels et suivi administratif pendant les horaires d'ouverture.",
       icon: Phone,
     },
     {
       title: "WhatsApp",
       value: siteConfig.contact.whatsapp,
+      href: "https://wa.me/" + siteConfig.contact.whatsapp.replace(/\D/g, ""),
       text: "Réponse rapide pour études, tourisme, Omra et rendez-vous.",
       icon: MessageCircle,
     },
     {
       title: "E-mail",
       value: siteConfig.contact.email,
+      href: "mailto:" + siteConfig.contact.email,
       text: "Demandes générales, documents et confirmations de rendez-vous.",
       icon: Mail,
     },
@@ -59,31 +67,26 @@ export default async function ContactPage() {
             <ArrowLeft size={20} />
             <span>Retour à l&apos;accueil</span>
           </Link>
-          <p>( CONTACT )</p>
-          <h1>Contactez Land Travel</h1>
+          <h1>{copy.title || "Contactez " + brand.name}</h1>
           <span>
-            Notre agence vous accueille à Tizi Ouzou pour les études à
-            l&apos;étranger, le tourisme local et international, les réservations
-            Omra et le suivi de vos dossiers.
+            {copy.description || "Notre agence vous accueille pour les études à l’étranger, le tourisme, l’Omra et le suivi de vos dossiers."}
           </span>
         </div>
 
-        <ContactFormClient />
+        <ContactFormClient agencyName={brand.name} />
       </section>
 
       <section className={styles.infoSection} aria-label="Informations de l'agence">
         <div className={styles.sectionHeader}>
           <p>Informations agence</p>
-          <h2>Land Travel, Tizi Ouzou</h2>
+          <h2>{brand.name}{brand.address && ", " + brand.address}</h2>
           <span>
-            Coordonnées principales et canaux officiels. Les informations
-            ci-dessous sont prêtes à être remplacées par vos numéros réels si
-            nécessaire.
+            Appelez l’agence, écrivez-nous ou retrouvez nos horaires d’ouverture.
           </span>
         </div>
 
         <div className={styles.infoGrid}>
-          {contactCards.map((card) => {
+          {contactCards.filter(({ value }) => Boolean(value)).map((card) => {
             const Icon = card.icon;
 
             return (
@@ -92,7 +95,7 @@ export default async function ContactPage() {
                   <Icon size={22} />
                 </div>
                 <h3>{card.title}</h3>
-                <strong>{card.value}</strong>
+                {card.href ? <a className={styles.contactLink} href={card.href}>{card.value}</a> : <strong>{card.value}</strong>}
                 <p>{card.text}</p>
               </article>
             );
@@ -101,10 +104,10 @@ export default async function ContactPage() {
 
         <div className={styles.agencyPanel}>
           <div className={styles.agencyCopy}>
-            <p className={styles.panelEyebrow}>À propos de Land Travel</p>
+            <p className={styles.panelEyebrow}>À propos de {brand.name}</p>
             <h2>Une agence de conseil et de voyage basée en Kabylie.</h2>
             <p>
-              Land Travel accompagne les étudiants, familles et pèlerins avec un
+              {brand.name} accompagne les étudiants, familles et pèlerins avec un
               suivi clair : orientation, constitution de dossier, réservation,
               préparation administrative et assistance après validation.
             </p>
@@ -130,11 +133,12 @@ export default async function ContactPage() {
             />
             <div className={styles.mapFallback}>
               <MapPin size={20} />
-              <span>Land Travel - Tizi Ouzou, Algérie</span>
+              <span>{brand.address}</span>
             </div>
           </div>
         </div>
       </section>
+      <SiteBlocks blocks={copy.blocks} />
     </main>
   );
 }

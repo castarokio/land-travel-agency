@@ -5,7 +5,7 @@ export const studyCountries: StudyCountry[] = [
   {
     id: "france",
     name: "France",
-    image: asset("destination-united-kingdom.webp"), // Fallback to available asset
+    image: asset("study-paris.webp"),
     description: "Une destination de premier choix alliant prestige académique, culture historique et tarifs universitaires publics très attractifs.",
     popularPrograms: ["Management & Commerce", "Ingénierie", "Arts & Architecture"],
     averageTuition: "2 770 € - 3 770 € / an (Public)",
@@ -73,7 +73,7 @@ export const studyCountries: StudyCountry[] = [
   {
     id: "turkey",
     name: "Turquie",
-    image: asset("destination-denmark.webp"), // Fallback to available asset
+    image: asset("intl-istanbul-bosphorus.webp"),
     description: "Une éducation de qualité aux normes européennes à la croisée de l'Orient et de l'Occident avec des coûts de vie très abordables.",
     popularPrograms: ["Médecine", "Architecture", "Relations internationales"],
     averageTuition: "1 000 $ - 4 000 $ / an",
@@ -90,7 +90,7 @@ export const studyCountries: StudyCountry[] = [
   {
     id: "russia",
     name: "Russie",
-    image: asset("destination-australia.webp"), // Fallback to available asset
+    image: asset("study-moscow.webp"),
     description: "Des universités de recherche de classe mondiale, des laboratoires de pointe et un coût d'études particulièrement économique.",
     popularPrograms: ["Génie aéronautique", "Médecine générale", "Génie logiciel"],
     averageTuition: "1 500 $ - 3 500 $ / an",
@@ -107,7 +107,7 @@ export const studyCountries: StudyCountry[] = [
   {
     id: "malaysia",
     name: "Malaisie",
-    image: asset("destination-denmark.webp"), // Fallback to available asset
+    image: asset("study-kuala-lumpur.webp"),
     description: "Un hub universitaire asiatique dynamique proposant des double-diplômes britanniques ou australiens à prix réduit.",
     popularPrograms: ["Technologies de l'information", "Hôtellerie & Tourisme", "Business international"],
     averageTuition: "3 000 $ - 6 000 $ / an",

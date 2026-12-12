@@ -1,4 +1,5 @@
 "use client";
+import type { SiteIdentity, WebsiteContent } from "@/lib/site-editor/model";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,17 +12,11 @@ import styles from "./MobileMenu.module.css";
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  brand: SiteIdentity;
+  navigation: WebsiteContent["navigation"];
 }
 
-const mobileLinks = [
-  { label: "Accueil", href: "/" },
-  { label: "Étudier à l'étranger", href: "/services/study-abroad" },
-  { label: "Langues", href: "/services" },
-  { label: "Cours", href: "/universities" },
-  { label: "Événements", href: "/contact" },
-];
-
-export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
+export function MobileMenu({ isOpen, onClose, brand, navigation }: MobileMenuProps) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -61,8 +56,8 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           >
             <div className={styles.topbar}>
               <Link href="/" onClick={onClose} className={styles.brand}>
-                <Logo compact />
-                <span>Land Travel</span>
+                <Logo compact name={brand.name} src={brand.logo} />
+                <span>{brand.name}</span>
               </Link>
               <button
                 onClick={onClose}
@@ -74,9 +69,9 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             </div>
 
             <nav className={styles.card}>
-              {mobileLinks.map((item) => (
+              {navigation.mobile.flatMap((item) => [item, ...(item.children ?? [])]).map((item) => (
                 <Link
-                  key={item.href}
+                  key={item.href + item.label}
                   href={item.href}
                   onClick={onClose}
                   className={`${styles.navLink} ${

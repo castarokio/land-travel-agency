@@ -34,7 +34,7 @@ export function ServiceSelector() {
       <div className="container">
         <div className="quick-service-heading">
           <div>
-            <p className="section-label">Quick service selector</p>
+            <p className="section-label">Nos accompagnements</p>
             <Link className="quick-service-browse" href={routes.services}>
               Browse services <ArrowRight size={17} />
             </Link>

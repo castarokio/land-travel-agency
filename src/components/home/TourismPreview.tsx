@@ -34,26 +34,26 @@ export function TourismPreview() {
           <div className="placeholder-intro">
             <p className="section-label">Évasion & Découverte</p>
             <h2>Explorez nos services de tourisme</h2>
-            <p style={{ color: "var(--muted)", fontSize: "14px", marginTop: "8px", maxWidth: "480px" }}>
+            <p style={{ marginTop: "8px", maxWidth: "480px" }}>
               Des voyages locaux riches en culture aux destinations de rêve internationales, trouvez le forfait idéal conçu sur mesure.
             </p>
           </div>
           
           <Link className="placeholder-card media-card scroll-trigger-item" id="local-tourism" href={routes.localTourism}>
             <Image src={asset("local-desert-sunset.webp")} width={540} height={360} alt="Dunes de Sahara - Tourisme Local" />
-            <span className="home-pkg-badge" style={{ background: "var(--orange)" }}>Local</span>
-            <div className="media-card-details" style={{ position: "absolute", bottom: "20px", left: "20px", zIndex: 3, color: "#fff" }}>
-              <h3 style={{ margin: "0 0 4px", fontSize: "20px", fontWeight: "700" }}>Tourisme Local</h3>
-              <p style={{ margin: 0, fontSize: "12px", opacity: 0.9 }}>Dunes du Sahara, Riads de Fès & Trekking Atlas</p>
+            <span className="home-pkg-badge">Local</span>
+            <div className="media-card-details">
+              <h3>Tourisme Local</h3>
+              <p>Dunes du Sahara, Riads de Fès & Trekking Atlas</p>
             </div>
           </Link>
 
           <Link className="placeholder-card media-card scroll-trigger-item" id="international-tourism" href={routes.internationalTourism}>
             <Image src={asset("intl-maldives-resort.webp")} width={540} height={360} alt="Maldives pilotis - Tourisme International" />
-            <span className="home-pkg-badge" style={{ background: "var(--primary)" }}>International</span>
-            <div className="media-card-details" style={{ position: "absolute", bottom: "20px", left: "20px", zIndex: 3, color: "#fff" }}>
-              <h3 style={{ margin: "0 0 4px", fontSize: "20px", fontWeight: "700" }}>Tourisme International</h3>
-              <p style={{ margin: 0, fontSize: "12px", opacity: 0.9 }}>Maldives, Japon, Alpes Suisses & Safaris</p>
+            <span className="home-pkg-badge">International</span>
+            <div className="media-card-details">
+              <h3>Tourisme International</h3>
+              <p>Maldives, Japon, Alpes Suisses & Safaris</p>
             </div>
           </Link>
         </div>

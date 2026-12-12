@@ -1,0 +1,323 @@
+.page {
+  --about-ink: var(--land-ink);
+  --about-copy: var(--land-copy);
+  --about-blue: var(--land-blue);
+  --about-border: var(--land-border);
+  background: #ffffff;
+  color: var(--about-ink);
+}
+
+.container {
+  width: min(1200px, calc(100% - 2 * clamp(19px, 5.5vw, 70px)));
+  margin-inline: auto;
+}
+
+.page [id] {
+  scroll-margin-top: 94px;
+}
+
+.intro {
+  padding-block: clamp(44px, 7vw, 102px) clamp(38px, 6vw, 76px);
+  background: radial-gradient(ellipse at 50% 0%, #eaf4ff 0%, #f7fbff 63%, #ffffff 100%);
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: #215ba6;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.intro h1 {
+  max-width: 16ch;
+  margin-inline: auto;
+  color: var(--about-ink);
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 58ch;
+  margin: 16px auto 22px;
+  color: var(--about-copy);
+  font-size: clamp(1rem, 1.65vw, 1.2rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.primaryButton,
+.secondaryButton,
+.storyLink,
+.cardLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.primaryButton,
+.secondaryButton {
+  border-radius: 8px;
+  padding: 9px 13px;
+}
+
+.primaryButton {
+  background: var(--about-blue);
+  color: #ffffff;
+}
+
+.primaryButton:hover {
+  background: #0d479e;
+}
+
+.secondaryButton {
+  border: 1px solid #b3c9e4;
+  background: #ffffff;
+  color: var(--about-blue);
+}
+
+.secondaryButton:hover {
+  background: #e8f2ff;
+}
+
+.page svg {
+  flex-shrink: 0;
+}
+
+.page a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.primaryButton:focus-visible {
+  outline-color: var(--about-blue);
+}
+
+.story,
+.services,
+.team,
+.office {
+  padding-block: clamp(40px, 6.5vw, 92px);
+}
+
+.story {
+  background: #102b4d;
+  color: #ffffff;
+}
+
+.storyGrid,
+.officeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 70px);
+}
+
+.page h2 {
+  max-width: 21ch;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.9rem, 4vw, 3.3rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+
+.storyCopy p,
+.office p:not(.eyebrow) {
+  max-width: 48ch;
+  margin-top: 13px;
+  color: var(--about-copy);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.storyCopy p {
+  color: #e0ecfa;
+}
+
+.storyLink {
+  margin-top: 12px;
+  color: #c6e1ff;
+  text-underline-offset: 5px;
+  text-decoration: underline;
+}
+
+.mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  aspect-ratio: 1.58;
+}
+
+.mosaicPhoto,
+.officePhoto {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #284c6f;
+}
+
+.mosaicPhoto:first-child {
+  grid-row: span 2;
+}
+
+.mosaicPhoto img,
+.officePhoto img {
+  object-fit: cover;
+}
+
+.mosaicPhoto:first-child img {
+  object-position: 52% center;
+}
+
+.services,
+.office {
+  background: #f1f7fe;
+}
+
+.sectionHeading p {
+  max-width: 56ch;
+  margin-top: 10px;
+  color: var(--about-copy);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(13px, 2vw, 23px);
+  margin-top: 22px;
+}
+
+.serviceCard,
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  border: 1px solid var(--about-border);
+  border-radius: 13px;
+  padding: clamp(16px, 2.35vw, 25px);
+  background: #ffffff;
+}
+
+.serviceIcon,
+.initials {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  margin-bottom: 13px;
+  border-radius: 12px;
+  background: #e8f2ff;
+  color: var(--about-blue);
+}
+
+.serviceCard h3,
+.person h3 {
+  margin: 0;
+  color: var(--about-ink);
+  font-size: clamp(1.18rem, 2vw, 1.43rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.26;
+}
+
+.serviceCard p,
+.person p {
+  margin-top: 6px;
+  color: var(--about-copy);
+  font-size: 0.975rem;
+  line-height: 1.6;
+}
+
+.cardLink {
+  justify-content: start;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--about-blue);
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.teamHeading {
+  text-align: center;
+}
+
+.teamHeading h2 {
+  margin-inline: auto;
+}
+
+.person {
+  background: #fbfdff;
+}
+
+.person .role {
+  color: #215ba6;
+  font-weight: 750;
+}
+
+.initials {
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.office .primaryButton {
+  margin-top: 16px;
+}
+
+.officePhoto {
+  aspect-ratio: 1.8;
+}
+
+.officePhoto img {
+  object-position: center 42%;
+}
+
+@media (max-width: 840px) {
+  .storyGrid,
+  .officeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 630px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .mosaic {
+    aspect-ratio: 1.36;
+    gap: 7px;
+  }
+}

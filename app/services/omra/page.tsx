@@ -1,11 +1,14 @@
-import { Metadata } from "next";
+import { getOmraOffers } from "@/lib/offers/public";
+import { readWebsite, websiteMetadata } from "@/lib/site-editor/public";
 import OmraPageClient from "@/components/omra/OmraPageClient";
+import { SiteBlocks } from "@/components/layout/SiteBlocks";
 
-export const metadata: Metadata = {
-  title: "Formules Omra 2026 | Land Travel Agency",
-  description: "Vivez le voyage de votre vie avec sérénité spirituelle. Découvrez nos formules d'Omra complètes, encadrées et sur-mesure avec assistance personnalisée.",
-};
+export const generateMetadata = () => websiteMetadata("omra", { title: "Formules Omra et devis | Land Travel" });
 
-export default function ServicesOmraPage() {
-  return <OmraPageClient />;
+export default async function Page() {
+  const [{ pages, brand }, offers] = await Promise.all([readWebsite(), getOmraOffers()]);
+  return <>
+    <OmraPageClient omraPackages={offers} copy={pages.omra} agency={{ name: brand.name, whatsapp: brand.whatsapp }} />
+    <SiteBlocks blocks={pages.omra.blocks} />
+  </>;
 }

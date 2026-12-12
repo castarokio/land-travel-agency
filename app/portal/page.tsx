@@ -432,10 +432,10 @@ export default function PortalPage() {
   const progressPercent = totalDocs > 0 ? Math.round((approvedDocs / totalDocs) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col md:flex-row font-sans">
+    <div className="portal-workspace min-h-screen bg-[var(--land-sky)] flex flex-col md:flex-row font-sans">
       
       {/* 1. SIDEBAR NAVIGATION */}
-      <aside className="w-full md:w-64 bg-white border-r border-neutral-100 flex flex-col justify-between shrink-0">
+      <aside className="w-full md:w-64 bg-white border-r border-[var(--land-border)] flex flex-col justify-between shrink-0">
         <div>
           {/* Logo Brand */}
           <div className="p-6 border-b border-neutral-100 flex items-center gap-3">
@@ -449,17 +449,17 @@ export default function PortalPage() {
             />
             <div>
               <span className="font-black text-neutral-900 tracking-tight block">LAND TRAVEL</span>
-              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Portail Client</span>
+              <span className="text-[10px] text-[var(--land-copy)] font-bold uppercase tracking-wider block">Portail Client</span>
             </div>
           </div>
 
           {/* Nav Items */}
-          <nav className="p-4 space-y-1">
-            <a href="#" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/5 text-primary font-bold text-sm transition-all">
+          <nav className="p-4 space-y-1" aria-label="Mon espace candidat">
+            <a href="#portal-overview" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/5 text-primary font-bold text-sm transition-all">
               <TrendingUp className="w-4 h-4" />
               <span>Tableau de bord</span>
             </a>
-            <a href="#" className="flex items-center gap-3 px-4 py-3 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 font-semibold text-sm transition-all">
+            <a href="#portal-documents" className="flex items-center gap-3 px-4 py-3 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 font-semibold text-sm transition-all">
               <FileText className="w-4 h-4" />
               <span>Mon Dossier</span>
               {documents.some(d => d.status === "action_required") && (
@@ -468,9 +468,9 @@ export default function PortalPage() {
                 </span>
               )}
             </a>
-            <a href="#" className="flex items-center gap-3 px-4 py-3 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 font-semibold text-sm transition-all">
+            <a href="/program-finder" className="flex items-center gap-3 px-4 py-3 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 font-semibold text-sm transition-all">
               <Briefcase className="w-4 h-4" />
-              <span>Mes Programmes</span>
+              <span>Trouver un programme</span>
             </a>
             <a href="#chat-box" className="flex items-center gap-3 px-4 py-3 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 font-semibold text-sm transition-all">
               <MessageSquare className="w-4 h-4" />
@@ -490,8 +490,8 @@ export default function PortalPage() {
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
               </div>
               <div>
-                <span className="font-bold text-neutral-800 text-xs block">{profile?.advisorName || "Land Travel Advisor"}</span>
-                <span className="text-[10px] text-neutral-400 font-semibold block">Votre conseiller</span>
+                <span className="font-bold text-neutral-800 text-xs block">{profile?.advisorName || "Conseiller Land Travel"}</span>
+                <span className="text-[10px] text-[var(--land-copy)] font-semibold block">Votre conseiller</span>
               </div>
             </div>
             <p className="text-[11px] text-neutral-500 leading-normal mb-3">
@@ -521,7 +521,7 @@ export default function PortalPage() {
         {/* TOP BAR / HEADER */}
         <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-neutral-100">
           <div>
-            <div className="flex items-center gap-2 text-xs text-neutral-400 font-bold uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-xs text-[var(--land-copy)] font-bold uppercase tracking-wider mb-1">
               <span>Espace Candidat</span>
               <span>•</span>
               <span className="text-primary flex items-center gap-1">
@@ -530,7 +530,7 @@ export default function PortalPage() {
               </span>
             </div>
             <h1 className="text-2xl font-black text-neutral-900 tracking-tight">
-              Bonjour, {profile?.name} ! 👋
+              Bonjour, {profile?.name}
             </h1>
           </div>
 
@@ -549,7 +549,7 @@ export default function PortalPage() {
               </div>
               <div className="hidden sm:block">
                 <span className="font-bold text-neutral-800 text-sm block">{profile?.name}</span>
-                <span className="text-xs text-neutral-400 block">Dossier #{profile?.client_profiles?.dossier_number || "Non généré"}</span>
+                <span className="text-xs text-[var(--land-copy)] block">Dossier #{profile?.client_profiles?.dossier_number || "Non généré"}</span>
               </div>
             </div>
           </div>
@@ -567,7 +567,7 @@ export default function PortalPage() {
               <span className="text-sm font-semibold">{toastMessage}</span>
               <button 
                 onClick={() => setToastMessage(null)} 
-                className="text-neutral-400 hover:text-white transition-colors"
+                className="text-[var(--land-copy)] hover:text-white transition-colors"
               >
                 <X size={16} />
               </button>
@@ -576,11 +576,11 @@ export default function PortalPage() {
         </AnimatePresence>
 
         {/* 3. KEY STATS OVERVIEW CARDS */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <section id="portal-overview" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {/* Progress Circular Card */}
           <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm flex items-center justify-between">
             <div>
-              <span className="text-xs text-neutral-400 font-bold block mb-1">COMPLÉTION DU DOSSIER</span>
+              <span className="text-xs text-[var(--land-copy)] font-bold block mb-1">COMPLÉTION DU DOSSIER</span>
               <span className="text-2xl font-black text-neutral-900">{progressPercent}%</span>
               <span className="text-xs text-neutral-500 block mt-1">
                 {approvedDocs} sur {totalDocs} documents validés
@@ -611,7 +611,7 @@ export default function PortalPage() {
 
           {/* Active Application Card */}
           <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
-            <span className="text-xs text-neutral-400 font-bold block mb-1">PROJET ACTIF</span>
+            <span className="text-xs text-[var(--land-copy)] font-bold block mb-1">PROJET ACTIF</span>
             <span className="text-base font-black text-neutral-900 block leading-tight">
               {application?.title || "Aucun projet actif"}
             </span>
@@ -625,9 +625,9 @@ export default function PortalPage() {
 
           {/* Next Deadline Card */}
           <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
-            <span className="text-xs text-neutral-400 font-bold block mb-1">PROCHAINE DEADLINE</span>
+            <span className="text-xs text-[var(--land-copy)] font-bold block mb-1">PROCHAINE DEADLINE</span>
             <div className="flex items-center gap-2 mt-1">
-              <Calendar className="w-5 h-5 text-neutral-400" />
+              <Calendar className="w-5 h-5 text-[var(--land-copy)]" />
               <span className="text-base font-black text-neutral-900">
                 {application?.next_deadline_date ? new Date(application.next_deadline_date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Non planifiée"}
               </span>
@@ -641,7 +641,7 @@ export default function PortalPage() {
 
           {/* Remaining action items */}
           <div className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
-            <span className="text-xs text-neutral-400 font-bold block mb-1">ACTIONS REQUISES</span>
+            <span className="text-xs text-[var(--land-copy)] font-bold block mb-1">ACTIONS REQUISES</span>
             <span className="text-2xl font-black text-neutral-950 flex items-center gap-1.5">
               {documents.filter(d => d.status === "action_required").length}
               {documents.filter(d => d.status === "action_required").length > 0 && (
@@ -657,7 +657,7 @@ export default function PortalPage() {
         </section>
 
         {/* 4. MAIN INTERACTIVE STATUS TRACKER AND NOTIFICATIONS GRID */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <section id="portal-documents" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* LEFT: SUBMISSION STATUS TRACKER */}
           <div className="bg-white rounded-3xl border border-neutral-100 shadow-sm p-6 lg:col-span-2 space-y-6">
@@ -666,7 +666,7 @@ export default function PortalPage() {
                 <h2 className="text-lg font-black text-neutral-900 tracking-tight">Suivi des Soumissions</h2>
                 <p className="text-xs text-neutral-500">Mettez à jour vos pièces justificatives demandées par nos conseillers.</p>
               </div>
-              <span className="text-xs font-bold text-neutral-400">{documents.length} documents requis</span>
+              <span className="text-xs font-bold text-[var(--land-copy)]">{documents.length} documents requis</span>
             </div>
 
             {/* Document List Table */}
@@ -688,7 +688,7 @@ export default function PortalPage() {
                         <td className="p-4 font-bold text-neutral-800">
                           <div className="flex flex-col">
                             <span>{doc.name}</span>
-                            <span className="text-[10px] text-neutral-400 font-medium">Requis pour: {doc.required_for}</span>
+                            <span className="text-[10px] text-[var(--land-copy)] font-medium">Requis pour: {doc.required_for}</span>
                           </div>
                         </td>
                         <td className="p-4 text-neutral-500 font-medium">{doc.category}</td>
@@ -711,7 +711,7 @@ export default function PortalPage() {
                               ✓ Reçu
                             </span>
                           ) : (
-                            <span className="text-neutral-400 font-medium italic">En cours</span>
+                            <span className="text-[var(--land-copy)] font-medium italic">En cours</span>
                           )}
                         </td>
                       </tr>
@@ -768,7 +768,7 @@ export default function PortalPage() {
               <div className="flex justify-between items-center pb-2 border-b border-neutral-100">
                 <div>
                   <h3 className="text-base font-black text-neutral-900 tracking-tight">Notifications</h3>
-                  <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider">Mises à jour récentes</span>
+                  <span className="text-[10px] text-[var(--land-copy)] font-bold uppercase tracking-wider">Mises à jour récentes</span>
                 </div>
                 <button 
                   onClick={markAllRead}
@@ -780,7 +780,7 @@ export default function PortalPage() {
 
               <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
                 {notifications.length === 0 ? (
-                  <p className="text-neutral-400 text-center py-6 italic text-xs">Aucune notification.</p>
+                  <p className="text-[var(--land-copy)] text-center py-6 italic text-xs">Aucune notification.</p>
                 ) : (
                   notifications.map((notif) => (
                     <div 
@@ -797,7 +797,7 @@ export default function PortalPage() {
                       <div className="space-y-0.5 flex-1">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-neutral-900">{notif.title}</span>
-                          <span className="text-[9px] text-neutral-400 font-medium">
+                          <span className="text-[9px] text-[var(--land-copy)] font-medium">
                             {new Date(notif.created_at).toLocaleDateString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                           </span>
                         </div>
@@ -821,14 +821,14 @@ export default function PortalPage() {
                 </div>
                 <div>
                   <span className="font-bold text-xs block text-white">{profile?.advisorName || "Conseiller Land Travel"}</span>
-                  <span className="text-[9px] text-neutral-400 font-bold block uppercase tracking-wider">Votre messagerie d&apos;aide</span>
+                  <span className="text-[9px] text-[var(--land-copy)] font-bold block uppercase tracking-wider">Votre messagerie d&apos;aide</span>
                 </div>
               </div>
 
               {/* Chat Messages */}
               <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-neutral-50 text-xs">
                 {messages.length === 0 ? (
-                  <div className="text-center py-10 text-neutral-400 italic">
+                  <div className="text-center py-10 text-[var(--land-copy)] italic">
                     Aucun message. Commencez la discussion ci-dessous.
                   </div>
                 ) : (
@@ -848,7 +848,7 @@ export default function PortalPage() {
                       >
                         <p>{m.message_text}</p>
                       </div>
-                      <span className="text-[9px] text-neutral-400 mt-1 px-1">
+                      <span className="text-[9px] text-[var(--land-copy)] mt-1 px-1">
                         {new Date(m.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>

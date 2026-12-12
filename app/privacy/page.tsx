@@ -7,8 +7,8 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className={styles.page}>
-      <div className={styles.shell}>
+    <main className={styles.page} lang="en">
+      <div className={styles.reading}>
         <p className={styles.eyebrow}>Privacy</p>
         <h1 className={styles.title}>Privacy Policy</h1>
         <p className={styles.intro}>
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           with you, and coordinate services with trusted partners.
         </p>
 
-        <div className={styles.grid}>
+        <div className={styles.document}>
           <section className={styles.panel}>
             <h2>Information we collect</h2>
             <ul className={styles.list}>

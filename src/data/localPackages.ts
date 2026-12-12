@@ -71,7 +71,7 @@ export const localPackages: Package[] = [
   {
     id: "mountain-hike",
     title: "Trekking au Djurdjura & Villages de Kabylie",
-    price: "à partir = 160 € / 22 000 DA",
+    price: "à partir de 160 € / 22 000 DA",
     duration: "4 Jours / 3 Nuits",
     category: "Local",
     image: asset("local-mountain-hike.webp"),

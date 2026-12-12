@@ -19,6 +19,7 @@ import {
 import { MotionPageShell } from "@/components/ui/MotionPageShell";
 import { Destination } from "@/types";
 import { Button } from "@/components/ui/Button";
+import { routes } from "@/constants/routes";
 
 export default function DestinationDetailPageClient({ params, destinations }: { params: Promise<{ id: string }>; destinations: Destination[] }) {
   const { id } = use(params);
@@ -66,15 +67,16 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
           <section className="dest-hero-section">
             <div className="container">
               <div className="dest-back-wrap">
-                <Link className="dest-back-link" href="/">
+                <Link className="dest-back-link" href={routes.tourism}>
                   <ArrowLeft size={14} />
-                  Retour à l&apos;accueil
+                  Toutes les destinations
                 </Link>
               </div>
 
               <div className="dest-header-row">
                 <div className="dest-title-wrap">
-                  <h1>Évasion balnéaire : {dest.name}</h1>
+                  <h1>{dest.name}</h1>
+                  <p className="dest-heading-intro">{dest.tagline}</p>
                   <div className="dest-meta-row">
                     <span className="dest-meta-item">
                       <MapPin size={14} />
@@ -139,7 +141,7 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
             <div className="container">
               <div className="dest-offer-grid">
                 <div className="dest-booking-card">
-                  <h2 className="dest-booking-title">{dest.name} Bliss</h2>
+                  <h2 className="dest-booking-title">Votre séjour</h2>
                   <p className="dest-booking-desc">{dest.shortDesc}</p>
 
                   <div className="dest-booking-pills">
@@ -159,11 +161,11 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
 
                   <div className="dest-booking-price-row">
                     <div>
-                      <div className="dest-booking-price-label">À partir de</div>
+                      <div className="dest-booking-price-label">Tarif indicatif</div>
                       <div className="dest-booking-price-val">{dest.price}</div>
                     </div>
-                    <Link className="dest-booking-btn" href="/contact">
-                      Réserver maintenant
+                    <Link className="dest-booking-btn" href={routes.contact + "?" + new URLSearchParams({ service: "tourism", destination: dest.name }).toString()}>
+                      Demander un devis
                     </Link>
                   </div>
                 </div>
@@ -205,6 +207,7 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
                         className={`dest-itinerary-item ${isActive ? "active" : ""}`}
                         key={day.title}
                         type="button"
+                        aria-pressed={isActive}
                         onClick={() => setSelectedDay(index)}
                       >
                         <span>{day.title}</span>
@@ -280,7 +283,7 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
                         </button>
                         <div
                           className="dest-accordion-content"
-                          style={{ maxHeight: isOpen ? "200px" : "0px", opacity: isOpen ? 1 : 0 }}
+                          hidden={!isOpen}
                         >
                           <p style={{ margin: 0 }}>{highlight.desc}</p>
                         </div>
@@ -321,11 +324,8 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
                         </button>
                         <div
                           className="dest-accordion-content"
-                          style={{
-                            maxHeight: isOpen ? "200px" : "0px",
-                            opacity: isOpen ? 1 : 0,
-                            paddingLeft: 0,
-                          }}
+                          hidden={!isOpen}
+                          style={{ paddingLeft: 0 }}
                         >
                           <p style={{ margin: 0 }}>{included.desc}</p>
                         </div>
@@ -357,7 +357,7 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
                 {relatedDestinations.map((related) => (
                   <Link
                     className="dest-related-card"
-                    href={`/tourism/destination/${related.id}`}
+                    href={routes.tourism + "/destinations/" + related.id}
                     key={related.id}
                   >
                     <div className="dest-related-img-wrap">
@@ -384,7 +384,7 @@ export default function DestinationDetailPageClient({ params, destinations }: { 
                 Chez Pathfinder, nous créons des voyages personnalisés selon vos envies. Laissez-nous
                 organiser votre prochaine escapade de rêve.
               </p>
-              <Link className="dest-bottom-cta-btn" href="/#tourism">
+              <Link className="dest-bottom-cta-btn" href={routes.tourism}>
                 Commencer <ArrowRight size={14} />
               </Link>
             </div>

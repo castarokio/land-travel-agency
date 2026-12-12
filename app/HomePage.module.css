@@ -1,0 +1,148 @@
+.home {
+  --muted: var(--land-copy);
+  --pink: var(--land-blue);
+}
+
+.home :global(.hero-video-overlay) {
+  background: linear-gradient(90deg, rgb(9 31 59 / 88%), rgb(9 31 59 / 74%) 65%, rgb(9 31 59 / 53%));
+}
+
+.home :global(.hero-section)::after {
+  background: linear-gradient(transparent, var(--land-navy));
+}
+
+.home :global(.hero-copy h1) {
+  line-height: 1.04;
+}
+
+.home :global(.hero-copy .split-line),
+.home :global(.hero-copy .split-line-inner) {
+  white-space: normal;
+}
+
+.home :global(.hero-copy .split-line) {
+  overflow: visible;
+}
+
+.home :global(.hero-copy .split-line-inner) {
+  color: inherit;
+}
+
+.home :global(.hero-copy h1 > .accent-line) {
+  color: #c7e1ff;
+}
+
+.home :global(.hero-copy p) {
+  color: #ffffff;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.6;
+}
+
+.home :global(.proof-title),
+.home :global(.section-label) {
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+}
+
+.home :global(.quick-service-overlay) {
+  background: linear-gradient(0deg, rgb(4 10 24 / 90%), rgb(4 10 24 / 76%) 55%, rgb(4 10 24 / 22%) 100%);
+}
+
+.home :global(.quick-service-copy small) {
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.home :global(.placeholder-intro > p:not(.section-label)),
+.home :global(.tourism-destinations-heading > p:not(.section-label)),
+.home :global(.destinations-bottom-cta p),
+.home :global(.initiative-panel p),
+.home :global(.why-copy > p:not(.section-label)),
+.home :global(.testimonial-card p) {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.home :global(.media-card) {
+  min-height: 260px;
+}
+
+.home :global(.media-card-details) {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  padding: 14px 18px;
+  background: rgb(4 10 24 / 85%);
+  color: #ffffff;
+}
+
+.home :global(.media-card-details h3) {
+  margin: 0 0 4px;
+  color: inherit;
+  font-size: 1.25rem;
+}
+
+.home :global(.media-card-details p) {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.home :global(.home-pkg-badge) {
+  background: var(--land-navy);
+  color: #ffffff;
+  font-size: 0.8125rem;
+}
+
+.home :global(.dest-card-title-wrap h3),
+.home :global(.destination-content h3) {
+  border-radius: 6px;
+  padding: 5px 10px;
+  background: rgb(4 10 24 / 85%);
+  color: #ffffff;
+}
+
+.home :global(.destination-content a),
+.home :global(.stat-card span) {
+  font-size: 0.9375rem;
+}
+
+.home :global(.stat-card span) {
+  max-width: none;
+  color: var(--muted);
+}
+
+.home :global(.testimonial-switcher strong),
+.home :global(.testimonial-switcher small) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.home :global(.testimonial-switcher strong) {
+  font-size: 0.9375rem;
+}
+
+.home :global(.testimonial-switcher small) {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 780px) {
+  .home :global(.hero-video-overlay) {
+    background: rgb(9 31 59 / 76%);
+  }
+}
+
+@media (max-width: 470px) {
+  .home :global(.testimonial-switcher) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home :global(.quick-service-section),
+.home :global(.home-faq-section) {
+  background: var(--land-sky);
+}

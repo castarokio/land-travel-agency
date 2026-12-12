@@ -1,22 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Award, BookOpen, Check, Hotel, Send, ShieldCheck } from "lucide-react";
-import { MotionPageShell } from "@/components/ui/MotionPageShell";
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight, Award, BookOpen, Check, Clock3, Send, ShieldCheck } from "lucide-react";
+import styles from "./OmraPage.module.css";
 import { useInquiryForm, omraInquirySchema, OmraInquiryFields } from "@/components/inquiry/useInquiryForm";
 import { createWhatsappLink } from "@/lib/whatsapp";
-import { asset, omraPackages } from "@/lib/site-data";
-import { PageHero } from "@/components/ui/PageHero";
-import { Container } from "@/components/ui/Container";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Card } from "@/components/ui/Card";
+import { asset } from "@/lib/site-data";
+import type { OmraPackage } from "@/types";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/client";
+import { submitOfferInquiry } from "@/lib/offers/inquiry-client";
 
-export default function OmraPageClient() {
-  const [selectedFormula, setSelectedFormula] = useState(omraPackages[0].id);
-  const { register, handleSubmit, formState: { errors }, setSubmitted, submitted, getValues, reset } = useInquiryForm(
+export default function OmraPageClient({ omraPackages, copy, agency }: { omraPackages: OmraPackage[]; copy: { title: string; description: string }; agency: { name: string; whatsapp: string } }) {
+  const bookableOffers = omraPackages.filter((offer) => offer.acceptingInquiries !== false);
+  const [selectedFormula, setSelectedFormula] = useState(bookableOffers[0]?.id ?? "");
+  const formulaInput = useRef<HTMLSelectElement>(null);
+  const { register, handleSubmit, formState: { errors, isSubmitting }, setSubmitted, submitted, getValues, reset } = useInquiryForm(
     omraInquirySchema,
     {
       defaultValues: {
@@ -24,32 +23,26 @@ export default function OmraPageClient() {
         email: "",
         phone: "",
         pilgrims: "1",
-        departureMonth: "Octobre 2026",
+        departureMonth: "",
         notes: ""
       }
     }
   );
 
-  const onSubmit = async (data: OmraInquiryFields) => {
-    const activeFormulaObj = omraPackages.find(p => p.id === selectedFormula) || omraPackages[0];
-    
-    // Save inquiry to Supabase
-    const supabase = createClient();
-    const { error: dbError } = await supabase.from("inquiries").insert({
-      name: data.name,
-      phone: data.phone,
-      email: data.email || null,
-      service_type: "omra",
-      destination_or_package: `Formule: ${activeFormulaObj.name} (${data.departureMonth}, ${data.pilgrims} Pèlerins)`,
-      message: data.notes || null,
-      preferred_contact: "whatsapp",
-    });
+  const [submitError, setSubmitError] = useState("");
 
-    if (dbError) {
-      console.error("Failed to save inquiry to database:", dbError);
+  const onSubmit = async (data: OmraInquiryFields) => {
+    const activeFormulaObj = bookableOffers.find((p) => p.id === selectedFormula) || bookableOffers[0];
+    if (!activeFormulaObj) return;
+
+    setSubmitError("");
+    const error = await submitOfferInquiry(activeFormulaObj.id, data, data.departureMonth, data.pilgrims);
+    if (error) {
+      setSubmitError(error);
+      return;
     }
 
-    let message = `Bonjour Land Travel, je souhaite réserver ma place pour l'Omra :\n`;
+    let message = `Bonjour ${agency.name}, je souhaite réserver ma place pour l'Omra :\n`;
     message += `• Formule : ${activeFormulaObj.name}\n`;
     message += `• Nom Complet : ${data.name}\n`;
     message += `• E-mail : ${data.email}\n`;
@@ -60,8 +53,8 @@ export default function OmraPageClient() {
       message += `• Remarques : ${data.notes}\n`;
     }
 
-    const whatsappUrl = createWhatsappLink(message);
-    window.open(whatsappUrl, "_blank");
+    const whatsappUrl = createWhatsappLink(message, agency.whatsapp);
+    if (agency.whatsapp) window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
 
@@ -90,371 +83,276 @@ export default function OmraPageClient() {
 
   const handleSelectFormula = (formulaId: string) => {
     setSelectedFormula(formulaId);
+    formulaInput.current?.focus({ preventScroll: true });
     const formSection = document.getElementById("omra-inquiry-section");
     if (formSection) {
-      formSection.scrollIntoView({ behavior: "smooth" });
+      formSection.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
   };
 
-  const activeFormulaObj = omraPackages.find(p => p.id === selectedFormula) || omraPackages[0];
+  const activeFormulaObj = bookableOffers.find((p) => p.id === selectedFormula) || bookableOffers[0];
 
   return (
-    <MotionPageShell>
-      {/* Spiritual Hero */}
-      <PageHero
-        title="Formules Omra Complètes & Encadrées"
-        subtitle="Vivez le voyage de votre vie avec sérénité spirituelle. Nos équipes s'occupent de toute la logistique, des démarches de visa aux cours de préparation et visites guidées."
-        backgroundImage={asset("omra-masjid-nabawi-sunset.webp")}
-        overlayColor="bg-emerald-950/80"
-      />
-
-      {/* Package Selection Cards */}
-      <section className="py-20 bg-slate-50">
-        <Container>
-          <div className="flex flex-col items-center mb-12">
-            <SectionHeader
-              label="Formules 2026"
-              title="Comparez nos offres de pèlerinage"
-              align="center"
-            />
+    <div className={styles.page}>
+      <section className={styles.hero} aria-labelledby="omra-title">
+        <div className={styles.heroCopy}>
+          <p className={styles.heroLabel}>La Mecque et Médine</p>
+          <h1 id="omra-title">{copy.title || "Préparez votre Omra"}</h1>
+          <p>{copy.description || "Comparez nos formules et préparez votre pèlerinage avec un conseiller, de l’organisation du séjour à l’accompagnement sur place."}</p>
+          <div className={styles.actions}>
+            <a className={styles.heroButton} href="#omra-formules">Comparer les formules <ArrowDown size={18} aria-hidden="true" /></a>
+            <a className={styles.heroLink} href="#omra-inquiry-section">Demander un devis <ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
+        </div>
+        <div className={styles.heroPhoto}>
+          <Image src={asset("omra-kaaba-cover.webp")} alt="La Kaaba entourée de pèlerins dans la Grande Mosquée de La Mecque"
+            fill priority sizes="(max-width: 820px) 100vw, 54vw" />
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {omraPackages.map((pkg) => {
-              const isPrestige = pkg.id === "prestige";
-              return (
-                <Card 
-                  className={`flex flex-col h-full bg-white relative overflow-hidden transition-all duration-300 ${
-                    isPrestige ? "border-emerald-600 border-2 ring-1 ring-emerald-600/10 shadow-md" : ""
-                  }`}
-                  key={pkg.id}
-                  hoverable={true}
-                >
-                  {/* Card Image */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                    <Image 
-                      src={pkg.image} 
-                      alt={pkg.name} 
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-500 hover:scale-105"
-                      priority={isPrestige}
+      <section className={styles.section} id="omra-formules" aria-labelledby="omra-formules-title">
+        <div className={styles.shell}>
+          <header className={styles.heading}>
+            <h2 id="omra-formules-title">Choisissez votre formule</h2>
+            <p>Comparez le budget, les hébergements et les services inclus pour chaque formule.</p>
+          </header>
+          <div className={styles.packages}>
+            {!omraPackages.length && <p>Aucune formule n’est actuellement publiée.</p>}
+            {omraPackages.map((pkg) => (
+              <article id={"offre-" + pkg.id} className={styles.package} key={pkg.id}>
+                <div className={styles.packagePhoto}>
+                  <Image src={pkg.image} unoptimized={pkg.image.startsWith("http")} alt="" fill sizes="(max-width: 620px) 92vw, (max-width: 1040px) 46vw, 31vw" />
+                </div>
+                <div className={styles.packageCopy}>
+                  <h3>{pkg.name}</h3>
+                  {pkg.description && <p>{pkg.description}</p>}
+                  <p className={styles.duration}><Clock3 size={17} aria-hidden="true" /> {pkg.duration}</p>
+                  <div className={styles.price}>
+                    <span>Budget indicatif</span>
+                    <strong>{pkg.priceRange}</strong>
+                  </div>
+
+                  <dl className={styles.hotels}>
+                    <div>
+                      <dt>La Mecque</dt>
+                      <dd>{pkg.hotelMakkah}</dd>
+                    </div>
+                    <div>
+                      <dt>Médine</dt>
+                      <dd>{pkg.hotelMadinah}</dd>
+                    </div>
+                  </dl>
+                  <ul className={styles.features}>
+                    {pkg.features.map((feature) => (
+                      <li key={feature}><Check size={17} aria-hidden="true" /> <span>{feature}</span></li>
+                    ))}
+                  </ul>
+                  {pkg.acceptingInquiries !== false ? <button type="button" className={styles.formulaButton}
+                    aria-label={"Sélectionner " + pkg.name} aria-controls="omra-request-form"
+                    onClick={() => handleSelectFormula(pkg.id)}>
+                    Sélectionner cette formule <ArrowUpRight size={17} aria-hidden="true" />
+                  </button> : <p>Demandes fermées</p>}
+                  <a href={"/offers/" + encodeURIComponent(pkg.id)}>Fiche de l’offre</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.visits} aria-labelledby="omra-visits-title">
+        <div className={styles.shell}>
+          <header className={styles.heading}>
+            <h2 id="omra-visits-title">Visites historiques et spirituelles</h2>
+            <p>Découvrez les lieux au programme des visites guidées, selon la formule choisie.</p>
+          </header>
+          <div className={styles.visitGrid}>
+            {ziyaratSites.map((site) => (
+              <article className={styles.visit} key={site.name}>
+                <div className={styles.visitPhoto}>
+                  <Image src={site.image} alt="" fill sizes="(max-width: 620px) 92vw, (max-width: 1040px) 46vw, 23vw" />
+                </div>
+                <div className={styles.visitCopy}>
+                  <h3>{site.name}</h3>
+                  <p>{site.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.inquiry} id="omra-inquiry-section" aria-labelledby="omra-inquiry-title">
+        <div className={styles.shell}>
+          <div className={styles.inquiryLayout}>
+            <div className={styles.inquiryIntro}>
+              <header className={styles.heading}>
+                <h2 id="omra-inquiry-title">Demandez votre devis</h2>
+                <p>Indiquez votre formule, le nombre de pèlerins et le départ souhaité pour préparer votre demande.</p>
+              </header>
+              <ul className={styles.benefits}>
+                <li><ShieldCheck aria-hidden="true" /> <div><strong>Assistance visa Omra</strong><p>Aide à la préparation des documents et au suivi de la demande.</p></div></li>
+                <li><BookOpen aria-hidden="true" /> <div><strong>Préparation avant le départ</strong><p>Séance sur les rites, conseils pratiques et guide écrit.</p></div></li>
+                <li><Award aria-hidden="true" /> <div><strong>Accompagnement sur place</strong><p>Une équipe d’encadrement et un guide spirituel pendant le séjour.</p></div></li>
+              </ul>
+            </div>
+
+            <div className={styles.formPanel} id="omra-request-form">
+              {!activeFormulaObj ? (
+                <p role="status">Aucune formule n’est actuellement publiée.</p>
+              ) : !submitted ? (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label htmlFor="name" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Nom Complet *</label>
+                      <input
+                        type="text"
+                        id="name"
+                        {...register("name")}
+                        placeholder="Youssef Alami"
+                        className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.name ? "error" : ""}`}
+                      />
+                      {errors.name && (
+                        <span className="error-message">{errors.name.message}</span>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="email" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Adresse E-mail *</label>
+                      <input
+                        type="email"
+                        id="email"
+                        {...register("email")}
+                        placeholder="youssef.alami@example.com"
+                        className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.email ? "error" : ""}`}
+                      />
+                      {errors.email && (
+                        <span className="error-message">{errors.email.message}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label htmlFor="phone" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Téléphone *</label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        {...register("phone")}
+                        placeholder="+33 6 99 88 77 66"
+                        className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.phone ? "error" : ""}`}
+                      />
+                      {errors.phone && (
+                        <span className="error-message">{errors.phone.message}</span>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="formula" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Formule choisie</label>
+                      <select
+                        id="formula"
+                        ref={formulaInput}
+                        value={selectedFormula}
+                        onChange={(e) => setSelectedFormula(e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors"
+                      >
+                        {bookableOffers.map((p) => (
+                          <option key={p.id} value={p.id}>{p.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label htmlFor="pilgrims" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Nombre de pèlerins</label>
+                      <select
+                        id="pilgrims"
+                        {...register("pilgrims")}
+                        className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.pilgrims ? "error" : ""}`}
+                      >
+                        <option value="1">1 Personne</option>
+                        <option value="2">2 Personnes (Chambre Double)</option>
+                        <option value="3-4">Chambre Famille (3-4 pers.)</option>
+                        <option value="5+">Groupe / Plus de 5</option>
+                      </select>
+                      {errors.pilgrims && (
+                        <span className="error-message">{errors.pilgrims.message}</span>
+                      )}
+                    </div>
+                    <div>
+                      <label htmlFor="month" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Mois de départ visé</label>
+                      <select
+                        id="month"
+                        {...register("departureMonth")}
+                        className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.departureMonth ? "error" : ""}`}
+                      >
+                        <option value="" disabled>Choisir un départ</option>
+                        <option value="Décembre 2026">Décembre 2026</option>
+                        <option value="Février 2027">Février 2027</option>
+                        <option value="Ramadan 2027">Mois de Ramadan 2027 (Omra Ramadan)</option>
+                      </select>
+                      {errors.departureMonth && (
+                        <span className="error-message">{errors.departureMonth.message}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="notes" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Remarques, demandes spéciales ou besoins d&apos;assistance médicale</label>
+                    <textarea
+                      id="notes"
+                      rows={3}
+                      {...register("notes")}
+                      placeholder="Ex: besoin d'un fauteuil roulant, départ depuis une autre ville..."
+                      className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors resize-none ${errors.notes ? "error" : ""}`}
                     />
-                    {isPrestige && (
-                      <span className="absolute top-4 right-4 bg-emerald-600 text-white text-[10px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
-                        Recommandé VIP
-                      </span>
+                    {errors.notes && (
+                      <span className="error-message">{errors.notes.message}</span>
                     )}
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-6 flex-grow flex flex-col">
-                    <h3 className="text-xl font-bold text-text mb-1">{pkg.name}</h3>
-                    <span className="text-sm text-muted font-medium mb-4 block">{pkg.duration}</span>
-
-                    {/* Price Range */}
-                    <div className="bg-emerald-50/50 border border-emerald-100/50 rounded-xl p-4 mb-6">
-                      <span className="block text-[10px] uppercase tracking-wider text-emerald-800 font-extrabold mb-1">
-                        Budget indicatif
-                      </span>
-                      <span className="text-2xl font-extrabold text-emerald-700">
-                        {pkg.priceRange}
-                      </span>
-                    </div>
-
-                    {/* Hotel Info */}
-                    <div className="space-y-3 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm">
-                      <div className="flex gap-2.5 items-start">
-                        <Hotel className="w-4.5 h-4.5 text-emerald-600 shrink-0 mt-0.5" />
-                        <div>
-                          <strong className="text-text">Makkah :</strong> <span className="text-muted leading-relaxed">{pkg.hotelMakkah}</span>
-                        </div>
-                      </div>
-                      <div className="flex gap-2.5 items-start">
-                        <Hotel className="w-4.5 h-4.5 text-emerald-600 shrink-0 mt-0.5" />
-                        <div>
-                          <strong className="text-text">Madinah :</strong> <span className="text-muted leading-relaxed">{pkg.hotelMadinah}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Features List */}
-                    <ul className="space-y-3 mb-8 text-sm text-muted flex-grow">
-                      {pkg.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <Check className="w-4.5 h-4.5 text-emerald-600 shrink-0 mt-0.5" />
-                          <span className="leading-relaxed">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Select Formula Button */}
-                    <Button 
-                      onClick={() => handleSelectFormula(pkg.id)}
-                      className={`w-full mt-auto !py-3 ${
-                        isPrestige 
-                          ? "!bg-emerald-600 hover:!bg-emerald-700 !text-white border-transparent" 
-                          : "!border-emerald-600 !text-emerald-700 hover:!bg-emerald-50 bg-transparent border-2"
-                      }`}
-                    >
-                      Sélectionner cette formule
-                    </Button>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* Ziyarat Section */}
-      <section className="py-20 bg-white">
-        <Container>
-          <div className="flex flex-col items-center mb-12">
-            <SectionHeader
-              label="Excursions religieuses"
-              title="Visites Historiques (Ziyarat) Incluses"
-              description="Revivez l'histoire de la révélation lors de nos sorties encadrées par des guides théologiens bilingues."
-              align="center"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {ziyaratSites.map((site, idx) => (
-              <div 
-                className="group relative h-80 rounded-2xl overflow-hidden border border-slate-100 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-md" 
-                key={idx}
-              >
-                <Image 
-                  src={site.image} 
-                  alt={site.name} 
-                  fill
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105" 
-                />
-                
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/40 to-transparent transition-opacity duration-300 group-hover:opacity-95" />
-                
-                {/* Content Overlay */}
-                <div className="absolute inset-0 flex flex-col justify-end p-5 text-white">
-                  <h4 className="text-lg font-bold mb-1.5 text-yellow-300 drop-shadow-sm">{site.name}</h4>
-                  <p className="text-xs text-white/90 leading-relaxed transition-all duration-300 opacity-100 max-h-24 md:opacity-0 md:max-h-0 md:group-hover:opacity-100 md:group-hover:max-h-24">
-                    {site.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* Inquiry Form */}
-      <section className="py-20 bg-slate-50 border-t border-slate-100" id="omra-inquiry-section">
-        <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Left Col - Benefits */}
-            <div className="lg:col-span-5 space-y-6">
-              <div>
-                <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100/50">
-                  Dossier & Devis
-                </span>
-                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-text mt-4 mb-3">
-                  Réserver ma place
-                </h2>
-                <p className="text-muted leading-relaxed">
-                  Afin de garantir votre vol direct et vos réservations d&apos;hôtel dans les meilleures conditions, nous vous conseillons d&apos;effectuer vos demandes d&apos;inscription le plus tôt possible.
-                </p>
-              </div>
-
-              {/* Benefit Items */}
-              <div className="space-y-6">
-                <div className="flex gap-4 items-start">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100/30 text-emerald-700 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-base font-bold text-text mb-1">Visa Omra Garanti</h4>
-                    <p className="text-sm text-muted leading-relaxed">Agrément officiel du Ministère du Hajj pour le traitement express de vos visas électroniques Nusuk.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4 items-start">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100/30 text-emerald-700 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-base font-bold text-text mb-1">Préparation Spirituelle</h4>
-                    <p className="text-sm text-muted leading-relaxed">Séance de formation collective avant le départ : rites, conseils pratiques et guide écrit offert.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4 items-start">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100/30 text-emerald-700 flex items-center justify-center shrink-0">
-                    <Award className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-base font-bold text-text mb-1">Accompagnement Continu</h4>
-                    <p className="text-sm text-muted leading-relaxed">Un encadrant technique et un guide spirituel bilingues restent joignables 24h/24 sur place.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Col - Form */}
-            <div className="lg:col-span-7">
-              <div className="bg-white border border-slate-100 p-6 md:p-8 rounded-3xl shadow-sm">
-                {!submitted ? (
-                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="name" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Nom Complet *</label>
-                        <input 
-                          type="text" 
-                          id="name" 
-                          {...register("name")}
-                          placeholder="Youssef Alami" 
-                          className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.name ? "error" : ""}`}
-                        />
-                        {errors.name && (
-                          <span className="error-message">{errors.name.message}</span>
-                        )}
-                      </div>
-                      <div>
-                        <label htmlFor="email" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Adresse E-mail *</label>
-                        <input 
-                          type="email" 
-                          id="email" 
-                          {...register("email")}
-                          placeholder="youssef.alami@example.com" 
-                          className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.email ? "error" : ""}`}
-                        />
-                        {errors.email && (
-                          <span className="error-message">{errors.email.message}</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="phone" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Téléphone *</label>
-                        <input 
-                          type="tel" 
-                          id="phone" 
-                          {...register("phone")}
-                          placeholder="+33 6 99 88 77 66" 
-                          className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.phone ? "error" : ""}`}
-                        />
-                        {errors.phone && (
-                          <span className="error-message">{errors.phone.message}</span>
-                        )}
-                      </div>
-                      <div>
-                        <label htmlFor="formula" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Formule choisie</label>
-                        <select 
-                          id="formula"
-                          value={selectedFormula}
-                          onChange={(e) => setSelectedFormula(e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors"
-                        >
-                          {omraPackages.map((p) => (
-                            <option key={p.id} value={p.id}>{p.name}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="pilgrims" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Nombre de pèlerins</label>
-                        <select 
-                          id="pilgrims"
-                          {...register("pilgrims")}
-                          className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.pilgrims ? "error" : ""}`}
-                        >
-                          <option value="1">1 Personne</option>
-                          <option value="2">2 Personnes (Chambre Double)</option>
-                          <option value="3-4">Chambre Famille (3-4 pers.)</option>
-                          <option value="5+">Groupe / Plus de 5</option>
-                        </select>
-                        {errors.pilgrims && (
-                          <span className="error-message">{errors.pilgrims.message}</span>
-                        )}
-                      </div>
-                      <div>
-                        <label htmlFor="month" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Mois de départ visé</label>
-                        <select 
-                          id="month"
-                          {...register("departureMonth")}
-                          className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors ${errors.departureMonth ? "error" : ""}`}
-                        >
-                          <option value="Octobre 2026">Octobre 2026 (Vacances Scolaires)</option>
-                          <option value="Décembre 2026">Décembre 2026 (Climat idéal)</option>
-                          <option value="Février 2027">Février 2027</option>
-                          <option value="Ramadan 2027">Mois de Ramadan 2027 (Omra Ramadan)</option>
-                        </select>
-                        {errors.departureMonth && (
-                          <span className="error-message">{errors.departureMonth.message}</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="notes" className="block text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Remarques, demandes spéciales ou besoins d&apos;assistance médicale</label>
-                      <textarea 
-                        id="notes" 
-                        rows={3} 
-                        {...register("notes")}
-                        placeholder="Ex: besoin d'un fauteuil roulant, départ depuis une autre ville..."
-                        className={`w-full px-4 py-3 rounded-xl border border-border bg-slate-50/50 text-text focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors resize-none ${errors.notes ? "error" : ""}`}
-                      />
-                      {errors.notes && (
-                        <span className="error-message">{errors.notes.message}</span>
-                      )}
-                    </div>
-
-                    <Button 
-                      type="submit" 
-                      className="w-full !bg-emerald-600 hover:!bg-emerald-700 !shadow-emerald-600/20 mt-2 flex items-center justify-center gap-2"
-                    >
-                      <Send className="w-4 h-4" /> Envoyer ma demande d&apos;inscription
-                    </Button>
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full mt-2 flex items-center justify-center gap-2"
+                  >
+                    <Send className="w-4 h-4" /> Envoyer ma demande d&apos;inscription
+                  </Button>
+                  {submitError && <p role="alert" className="text-sm text-red-800">{submitError}</p>}
                   </form>
-                ) : (
-                  <div className="text-center py-6 flex flex-col items-center">
-                    <div className="w-16 h-16 bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center rounded-full mb-4 animate-[scale-up_180ms_cubic-bezier(0.175,0.885,0.32,1.275)]">
-                      <Check className="w-8 h-8" />
-                    </div>
-                    <h3 className="text-xl font-bold text-text mb-2">Demande Enregistrée !</h3>
-                    <p className="text-sm text-muted mb-6 max-w-md">
-                      Chaleureux remerciements <strong>{getValues("name")}</strong>. Votre pré-inscription pour la <strong>{activeFormulaObj.name}</strong> a bien été enregistrée pour <strong>{getValues("departureMonth")}</strong>.
-                    </p>
-                    <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 w-full text-sm text-left mb-6 space-y-2.5">
-                      <div><strong>Formule :</strong> <span className="text-muted">{activeFormulaObj.name}</span></div>
-                      <div><strong>Participants :</strong> <span className="text-muted">{getValues("pilgrims") === "1" ? "1 Pèlerin" : getValues("pilgrims") === "2" ? "2 Pèlerins" : getValues("pilgrims")}</span></div>
-                      <div><strong>Départ souhaité :</strong> <span className="text-muted">{getValues("departureMonth")}</span></div>
-                      <hr className="border-slate-200 my-2" />
-                      <div className="text-xs text-muted leading-relaxed">
-                        <strong>Prochaine étape :</strong> Un conseiller spécialiste du pèlerinage va étudier votre dossier. Vous recevrez les devis et la liste des documents requis par email ({getValues("email")}) sous 24h.
-                      </div>
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      onClick={() => {
-                        reset();
-                        setSubmitted(false);
-                      }}
-                      className="!border-emerald-600 !text-emerald-700 hover:!bg-emerald-50 bg-transparent"
-                    >
-                      Faire une autre pré-inscription
-                    </Button>
+              ) : (
+                <div className="text-center py-6 flex flex-col items-center">
+                  <div className="w-16 h-16 bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center rounded-full mb-4 animate-[scale-up_180ms_cubic-bezier(0.175,0.885,0.32,1.275)]">
+                    <Check className="w-8 h-8" />
                   </div>
-                )}
-              </div>
+                  <h3 className="text-xl font-bold text-text mb-2">Demande Enregistrée !</h3>
+                  <p className="text-sm text-muted mb-6 max-w-md">
+                    Chaleureux remerciements <strong>{getValues("name")}</strong>. Votre pré-inscription pour la <strong>{activeFormulaObj.name}</strong> a bien été enregistrée pour <strong>{getValues("departureMonth")}</strong>.
+                  </p>
+                  <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 w-full text-sm text-left mb-6 space-y-2.5">
+                    <div><strong>Formule :</strong> <span className="text-muted">{activeFormulaObj.name}</span></div>
+                    <div><strong>Participants :</strong> <span className="text-muted">{getValues("pilgrims") === "1" ? "1 Pèlerin" : getValues("pilgrims") === "2" ? "2 Pèlerins" : getValues("pilgrims")}</span></div>
+                    <div><strong>Départ souhaité :</strong> <span className="text-muted">{getValues("departureMonth")}</span></div>
+                    <hr className="border-slate-200 my-2" />
+                    <div className="text-xs text-muted leading-relaxed">
+                      <strong>Prochaine étape :</strong> Un conseiller spécialiste du pèlerinage va étudier votre dossier. Vous recevrez les devis et la liste des documents requis par email ({getValues("email")}) sous 24h.
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      reset();
+                      setSubmitted(false);
+                    }}
+                    className="!border-emerald-600 !text-emerald-700 hover:!bg-emerald-50 bg-transparent"
+                  >
+                    Faire une autre pré-inscription
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
-        </Container>
+        </div>
       </section>
-    </MotionPageShell>
+    </div>
   );
 }

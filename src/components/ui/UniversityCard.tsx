@@ -1,87 +1,37 @@
-import { MapPin, Globe, BookOpen, GraduationCap } from "lucide-react";
-import { University } from "@/types";
-import { Card } from "./Card";
-import { Badge } from "./Badge";
-import { Button } from "./Button";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import type { University } from "@/types";
 import { routes } from "@/constants/routes";
+import styles from "@/components/universities/UniversityList.module.css";
 
 interface UniversityCardProps {
   university: University;
-  className?: string;
 }
 
-export function UniversityCard({ university, className = "" }: UniversityCardProps) {
-  const isOpen = university.status.toLowerCase() === "open";
-
+export function UniversityCard({ university }: UniversityCardProps) {
+  const query = new URLSearchParams({ service: "study-abroad", university: university.name });
   return (
-    <Card className={`flex flex-col h-full p-6 ${className}`} hoverable={true}>
-      {/* Header Info */}
-      <div className="flex items-start justify-between gap-4 mb-4">
-        <div>
-          <div className="flex items-center gap-1 text-xs text-muted mb-1 font-medium">
-            <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span>{university.city}, {university.country}</span>
-          </div>
-          <h3 className="text-xl font-bold text-text line-clamp-2">
-            {university.name}
-          </h3>
-        </div>
-
-        <Badge variant={isOpen ? "primary" : "outline"} className="shrink-0">
-          {university.status}
-        </Badge>
-      </div>
-
-      {/* Main Specs */}
-      <div className="space-y-3 mb-6 text-sm flex-grow">
-        {/* Tuition */}
-        <div className="flex items-center gap-2.5 text-muted">
-          <GraduationCap className="w-4 h-4 text-muted/70 shrink-0" />
-          <span>
-            Tuition: <strong className="text-text">{university.tuition}</strong>
-          </span>
-        </div>
-
-        {/* Language */}
-        <div className="flex items-center gap-2.5 text-muted">
-          <Globe className="w-4 h-4 text-muted/70 shrink-0" />
-          <span>
-            Language: <strong className="text-text">{university.language}</strong>
-          </span>
-        </div>
-
-        {/* Programs */}
-        <div className="flex items-start gap-2.5 text-muted">
-          <BookOpen className="w-4 h-4 text-muted/70 shrink-0 mt-0.5" />
-          <div>
-            <span className="block text-xs font-semibold mb-1 text-muted/70">
-              Popular Programs:
-            </span>
-            <div className="flex flex-wrap gap-1 mt-1">
-              {university.programs.slice(0, 3).map((prog, idx) => (
-                <span
-                  key={idx}
-                  className="inline-block text-[10px] font-bold bg-muted/5 border border-border px-2 py-0.5 rounded"
-                >
-                  {prog}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Action Button */}
-      <div className="pt-4 border-t border-border mt-auto">
-        <Button
-          href={`${routes.contact}?service=study-abroad&university=${encodeURIComponent(university.name)}`}
-          variant="primary"
-          className="w-full"
-          size="sm"
-        >
-          Apply with Land Travel
-        </Button>
-      </div>
-    </Card>
+    <article className={styles.card}>
+      <p className={styles.location}><MapPin size={16} aria-hidden="true" /> {[university.city, university.country].filter(Boolean).join(", ")}</p>
+      <h3 style={{ display: "flex", alignItems: "center", gap: "0.5rem", overflowWrap: "anywhere" }}>
+        {university.logo && <Image unoptimized width={32} height={32} style={{ objectFit: "contain" }} src={university.logo} alt="" />}
+        {university.name}
+      </h3>
+      <dl className={styles.facts}>
+        <div><dt>Frais de scolarité</dt><dd>{university.tuition}</dd></div>
+        <div><dt>Langue d’enseignement</dt><dd>{university.language}</dd></div>
+        {university.ranking && <div><dt>Classement</dt><dd>{university.ranking}</dd></div>}
+        {university.status && <div><dt>Distinction</dt><dd>{university.status}</dd></div>}
+      </dl>
+      {university.programs.length > 0 && (
+        <ul className={styles.programs} aria-label="Exemples de programmes">
+          {university.programs.slice(0, 3).map((program) => <li key={program}>{program}</li>)}
+        </ul>
+      )}
+      <Link className={styles.cardLink} href={routes.contact + "?" + query.toString()}>
+        Se renseigner <ArrowUpRight size={17} aria-hidden="true" />
+      </Link>
+    </article>
   );
 }

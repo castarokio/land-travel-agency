@@ -1,9 +1,10 @@
 "use client";
+import type { SiteIdentity } from "@/lib/site-editor/model";
 
 import { usePathname } from "next/navigation";
 import { ClosingSection } from "./ClosingSection";
 
-export function Footer() {
+export function Footer({ brand }: { brand: SiteIdentity }) {
   const pathname = usePathname();
 
   if (
@@ -18,5 +19,5 @@ export function Footer() {
     return null;
   }
 
-  return <ClosingSection />;
+  return <ClosingSection brand={brand} />;
 }

@@ -1,4 +1,5 @@
-import { FileText, Landmark } from "lucide-react";
+import { Check } from "lucide-react";
+import styles from "./StudyPage.module.css";
 
 export function RequirementsChecklist() {
   const admissionsDocs = [
@@ -19,111 +20,32 @@ export function RequirementsChecklist() {
     "Formulaire de demande de visa de long séjour dûment complété"
   ];
 
+  const groups = [
+    { title: "Admission universitaire", documents: admissionsDocs },
+    { title: "Demande de visa étudiant", documents: visaDocs },
+  ];
+
   return (
-    <section className="section-space" style={{ background: "#fff" }}>
-      <div className="container" style={{ maxWidth: "1120px" }}>
-        <div style={{ textAlign: "center", marginBottom: "54px" }}>
-          <p className="section-label">Constitution du Dossier</p>
-          <h2>Documents requis pour votre projet</h2>
-          <p style={{ color: "var(--muted)", fontSize: "14px", marginTop: "8px", maxWidth: "560px", marginInline: "auto" }}>
-            Pour maximiser vos chances de réussite académique et consulaire, préparez vos pièces justificatives à l&apos;avance.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Column 1: Admissions */}
-          <div 
-            style={{ 
-              border: "1px solid var(--border)", 
-              borderRadius: "24px", 
-              padding: "32px",
-              background: "var(--cream)/5" 
-            }}
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div style={{ padding: "8px", background: "var(--primary)/10", borderRadius: "10px", color: "var(--primary)" }}>
-                <FileText className="w-6 h-6" />
-              </div>
-              <h3 style={{ fontSize: "18px", fontWeight: "700", color: "var(--text)" }}>
-                Dossier d&apos;Admission Universitaire
-              </h3>
-            </div>
-            
-            <ul className="space-y-4">
-              {admissionsDocs.map((doc, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <div 
-                    style={{ 
-                      width: "20px", 
-                      height: "20px", 
-                      borderRadius: "6px", 
-                      border: "2px solid var(--primary)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      color: "var(--primary)",
-                      marginTop: "2px",
-                      flexShrink: 0
-                    }}
-                  >
-                    {idx + 1}
-                  </div>
-                  <span style={{ fontSize: "13px", color: "var(--muted)", lineHeight: "1.4" }}>
-                    {doc}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 2: Visa */}
-          <div 
-            style={{ 
-              border: "1px solid var(--border)", 
-              borderRadius: "24px", 
-              padding: "32px",
-              background: "var(--cream)/5" 
-            }}
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div style={{ padding: "8px", background: "var(--orange)/10", borderRadius: "10px", color: "var(--orange)" }}>
-                <Landmark className="w-6 h-6" />
-              </div>
-              <h3 style={{ fontSize: "18px", fontWeight: "700", color: "var(--text)" }}>
-                Dossier de Demande de Visa Étudiant
-              </h3>
-            </div>
-
-            <ul className="space-y-4">
-              {visaDocs.map((doc, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <div 
-                    style={{ 
-                      width: "20px", 
-                      height: "20px", 
-                      borderRadius: "6px", 
-                      border: "2px solid var(--orange)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      color: "var(--orange)",
-                      marginTop: "2px",
-                      flexShrink: 0
-                    }}
-                  >
-                    {idx + 1}
-                  </div>
-                  <span style={{ fontSize: "13px", color: "var(--muted)", lineHeight: "1.4" }}>
-                    {doc}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <section className={styles.contentSection + " " + styles.checklist} aria-labelledby="study-checklist-title">
+      <div className={styles.shell}>
+        <header className={styles.sectionHeading}>
+          <h2 id="study-checklist-title">Les documents à préparer</h2>
+          <p>Préparez les pièces de vos dossiers universitaire et consulaire avant de déposer votre candidature.</p>
+        </header>
+        <div className={styles.checklistGrid}>
+          {groups.map(({ title, documents }) => (
+            <article className={styles.checklistCard} key={title}>
+              <h3>{title}</h3>
+              <ul>
+                {documents.map((document) => (
+                  <li key={document}>
+                    <Check size={17} aria-hidden="true" />
+                    {document}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </div>
     </section>

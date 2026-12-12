@@ -11,7 +11,7 @@
   gap: clamp(36px, 7vw, 92px);
   padding: clamp(46px, 7vw, 92px) clamp(28px, 8vw, 120px);
   background:
-    linear-gradient(90deg, rgba(0, 124, 214, 0.72), rgba(84, 184, 239, 0.45)),
+    linear-gradient(90deg, rgba(6, 29, 63, 0.96), rgba(12, 61, 108, 0.85)),
     url("/assets/contact-sky-field.png") center / cover no-repeat;
   color: #ffffff;
 }
@@ -62,7 +62,7 @@
   margin: 0;
   max-width: 620px;
   color: #ffffff;
-  font-size: clamp(48px, 6vw, 78px);
+  font-size: clamp(36px, 6vw, 70px);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: 0;
@@ -97,7 +97,7 @@
 .formCard label {
   display: grid;
   gap: 7px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -148,7 +148,7 @@
 .panelEyebrow {
   margin: 0 0 12px;
   color: #0b63ce;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -168,7 +168,7 @@
   display: block;
   max-width: 680px;
   margin-top: 16px;
-  color: #607086;
+  color: #42546b;
   font-size: 17px;
   line-height: 1.55;
 }
@@ -208,7 +208,8 @@
   font-weight: 900;
 }
 
-.infoCard strong {
+.infoCard strong,
+.contactLink {
   color: #0b63ce;
   font-size: 15px;
   line-height: 1.35;
@@ -217,7 +218,7 @@
 
 .infoCard p {
   margin: 0;
-  color: #65758b;
+  color: #42546b;
   font-size: 14px;
   line-height: 1.48;
 }
@@ -246,7 +247,7 @@
 
 .agencyCopy > p:not(.panelEyebrow) {
   margin: 20px 0 0;
-  color: #607086;
+  color: #42546b;
   font-size: 16px;
   line-height: 1.65;
 }
@@ -353,4 +354,8 @@
   .infoCard {
     min-height: auto;
   }
+}
+
+.contactLink:hover {
+  text-decoration: underline;
 }

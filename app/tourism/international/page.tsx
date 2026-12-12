@@ -1,5 +1,1 @@
-import InternationalTourismPageClient from "@/components/tourism/InternationalTourismPageClient";
-
-export default function InternationalTourismPage() {
-  return <InternationalTourismPageClient />;
-}
+export { default, generateMetadata } from "@/app/services/tourism/international/page";

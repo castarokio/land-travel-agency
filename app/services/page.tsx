@@ -1,229 +1,178 @@
-import { Metadata } from "next";
+import { readWebsite, websiteMetadata } from "@/lib/site-editor/public";
+import { SiteBlocks } from "@/components/layout/SiteBlocks";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CircleArrowDown, Plus, Minus } from "lucide-react";
-import { MotionPageShell } from "@/components/ui/MotionPageShell";
-import { asset } from "@/lib/assets";
+import { ArrowDown, ArrowUpRight, ChevronDown } from "lucide-react";
 import { routes } from "@/constants/routes";
-import { ServicePathShowcase } from "./ServicePathShowcase";
+import { asset } from "@/lib/assets";
 import styles from "./services.module.css";
 
-export const metadata: Metadata = {
-  title: "Services | Land Travel Agency",
-  description: "Explore Land Travel study abroad, tourism, visa, flight, and Omra support services.",
+const defaultMetadata: Metadata = {
+  title: "Nos services | Land Travel Agency",
+  description: "Études à l’étranger, circuits, séjours, Omra et préparation de votre dossier de visa avec Land Travel.",
 };
 
-const serviceTypes = [
+export const generateMetadata = () => websiteMetadata("services", defaultMetadata);
+
+const offers = [
   {
-    title: "Study Abroad Consulting",
-    description: "Country selection, university shortlists, admissions, language test planning, and visa dossier support.",
+    id: "admission",
+    title: "Études à l’étranger",
+    description: "Choisissez un pays et une université, préparez votre candidature et organisez vos démarches de visa étudiant.",
+    image: "study-campus-students.webp",
     href: routes.studyAbroad,
-    image: asset("hero-study-consultation.webp"),
+    action: "Préparer mon projet d’études",
   },
   {
-    title: "Tourism Packages",
-    description: "Local escapes, international holidays, hotel coordination, flight booking, and custom travel plans.",
+    id: "voyages",
+    title: "Tourisme et circuits",
+    description: "Comparez des circuits en Algérie et des séjours à l’étranger, avec les prestations prévues pour chaque offre.",
+    image: "tourism-djanet-cover.webp",
     href: routes.tourism,
-    image: asset("intl-swiss-alps.webp"),
+    action: "Explorer les voyages",
   },
   {
-    title: "Omra Travel",
-    description: "Visa handling, hotel booking near Haram, transfers, Ziyarat planning, and guided departure support.",
+    id: "pelerinage",
+    title: "Omra",
+    description: "Comparez les formules pour La Mecque et Médine, leurs hébergements et les visites prévues pendant le séjour.",
+    image: "omra-kaaba-cover.webp",
     href: routes.omra,
-    image: asset("Kaaba pilgrims umrah.webp"),
+    action: "Découvrir les formules Omra",
   },
   {
-    title: "Visa & Departure Support",
-    description: "Document checklists, appointment preparation, insurance, bookings, and final travel briefing.",
+    id: "visa",
+    title: "Visa et préparation du départ",
+    description: "Faites le point sur vos justificatifs, vos rendez-vous, l’assurance et les réservations à préparer avant de partir.",
+    image: "airport.webp",
     href: routes.contact,
-    image: asset("airport.webp"),
+    action: "Parler de mon dossier",
   },
 ];
 
-const processSteps = [
+const steps = [
   {
-    title: "Profile & Trip Analysis",
-    description: "We understand your destination, budget, deadline, file status, and personal expectations.",
-    tags: ["Budget", "Destination", "Timeline"],
+    id: "orientation",
+    title: "Faire le point",
+    description: "Présentez votre projet, votre budget, vos dates et les démarches déjà engagées.",
   },
   {
-    title: "Custom Plan Design",
-    description: "We build the right route: universities, package options, visa path, or Omra formula.",
-    tags: ["Shortlist", "Documents", "Options"],
+    id: "hebergement",
+    title: "Comparer les options",
+    description: "Nous examinons avec vous les destinations, les hébergements ou les programmes et les pièces à préparer.",
   },
   {
-    title: "File Resolution & Delivery",
-    description: "We prepare, review, submit, book, and follow each step until departure.",
-    tags: ["Submission", "Booking", "Departure"],
-  },
-];
-
-const projects = [
-  {
-    title: "France Student Admission File",
-    description: "A complete admission and Campus France preparation path for undergraduate studies.",
-    image: asset("Canada university campus.webp"),
-    place: "Paris, France",
-    year: "2026",
-    href: routes.studyAbroad,
-    cta: "Explore study abroad",
-  },
-  {
-    title: "Maldives Family Holiday",
-    description: "Resort selection, international flights, hotel booking, and full itinerary coordination.",
-    image: asset("intl-maldives-resort.webp"),
-    place: "Maldives",
-    year: "2026",
-    href: routes.tourism,
-    cta: "Browse tourism",
-  },
-  {
-    title: "Omra Comfort Departure",
-    description: "Visa, hotels, transfers, and Ziyarat support for a guided spiritual journey.",
-    image: asset("Kaaba pilgrims umrah.webp"),
-    place: "Makkah, Saudi Arabia",
-    year: "2026",
-    href: routes.omra,
-    cta: "Plan Omra",
-  },
-  {
-    title: "Local Sahara Experience",
-    description: "A local desert route with accommodation, transport, guide planning, and schedule support.",
-    image: asset("local-desert-sunset.webp"),
-    place: "Djanet, Algeria",
-    year: "2026",
-    href: routes.localTourism,
-    cta: "See local trips",
+    id: "accompagnement",
+    title: "Préparer la suite",
+    description: "Votre conseiller vous aide à suivre vos démarches, vos réservations et les dernières étapes avant le départ.",
   },
 ];
 
 const faqs = [
-  "How do we choose the best destination for my profile?",
-  "Can you handle both university admission and visa preparation?",
-  "Do you organize tourism and Omra packages from start to finish?",
-  "Can I request a custom package instead of a ready offer?",
-  "When should I contact you before travel or study intake?",
-  "Do you help after acceptance, booking, or visa approval?",
+  {
+    question: "Comment choisir une destination qui me convient ?",
+    answer: "Nous partons de votre projet, de votre budget et de vos dates pour comparer les options adaptées à votre situation.",
+  },
+  {
+    question: "Pouvez-vous m’aider pour l’admission et le visa étudiant ?",
+    answer: "Oui. L’accompagnement couvre le choix des universités, la préparation des candidatures et la vérification des pièces de votre dossier de visa.",
+  },
+  {
+    question: "Qu’est-ce qui est compris dans un voyage ou une Omra ?",
+    answer: "Chaque offre indique les prestations prévues, par exemple les vols, les hôtels, les transferts ou les visites. Consultez la formule qui vous intéresse pour comparer le détail.",
+  },
+  {
+    question: "Puis-je demander un séjour sur mesure ?",
+    answer: "Oui. Indiquez au conseiller les dates, la destination, le nombre de voyageurs et vos préférences pour préparer votre devis.",
+  },
+  {
+    question: "Quand commencer les démarches ?",
+    answer: "Prenez contact dès que vous connaissez votre période de départ ou de rentrée. Les échéances dépendent du pays, de l’université et des démarches à prévoir.",
+  },
+  {
+    question: "Puis-je être accompagné après l’admission ou la réservation ?",
+    answer: "Oui. Votre conseiller peut faire le point sur les démarches restantes, l’hébergement, les réservations et les documents à garder à portée de main avant le départ.",
+  },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { pages } = await readWebsite();
+  const copy = pages.services;
   return (
-    <MotionPageShell>
-      <div className={styles.page}>
-        <section className={styles.hero}>
-          <Image
-            src={asset("Canada university campus.webp")}
-            alt="Modern university campus building"
-            width={1280}
-            height={640}
-            priority
-          />
-          <div className={styles.heroGrid}>
-            <h1>Travel, Study, and Pilgrimage Services Designed Around You</h1>
-            <div>
-              <p>
-                We connect academic guidance, travel planning, visa preparation, and Omra coordination into one clear service path.
-              </p>
-              <Link className={styles.darkButton} href={routes.contact}>
-                Let&apos;s talk <ArrowUpRight size={16} />
+    <div className={styles.page}>
+      <section className={styles.hero} aria-labelledby="services-title">
+        <div className={styles.shell + " " + styles.heroLayout}>
+          <div className={styles.heroCopy}>
+            <h1 id="services-title">{copy.title || "Nos services pour préparer votre départ"}</h1>
+            <p>{copy.description || "Études, tourisme, Omra ou dossier de visa. Trouvez l’accompagnement adapté à votre projet."}</p>
+            <div className={styles.actions}>
+              <a href="#nos-services" className={styles.button}>
+                Voir les services <ArrowDown size={17} aria-hidden="true" />
+              </a>
+              <Link href={routes.contact} className={styles.link}>
+                Parler à un conseiller <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
           </div>
-        </section>
+          <div className={styles.heroPhoto}>
+            <Image src={asset("hero-travel-agent.webp")} alt="" fill priority sizes="(max-width: 780px) 92vw, 48vw" />
+          </div>
+        </div>
+      </section>
 
-        <section className={styles.overview} aria-labelledby="service-overview-title">
-          <div className={styles.statCard}>
-            <strong>+90%</strong>
-            <span>client files planned with clear next steps</span>
-          </div>
-          <div className={styles.overviewMedia}>
-            <Image src={asset("hero-study-consultation.webp")} alt="Student service consultation" width={520} height={520} />
-          </div>
-          <div className={styles.overviewCopy}>
-            <span>Service overview</span>
-            <h2 id="service-overview-title">Do you need an agency that truly fits the way you travel?</h2>
-            <CircleArrowDown size={22} />
-            <p>
-              We design every file with context: your country target, study level, budget, departure date, family needs, and document status.
-            </p>
-          </div>
-        </section>
-
-        <section className={styles.types} aria-labelledby="service-types-title">
-          <p className={styles.kicker}>Project types</p>
-          <h2 id="service-types-title">Land Travel Services We Design</h2>
-          <div className={styles.typeList}>
-            {serviceTypes.map((service, index) => (
-              <Link className={styles.typeRow} href={service.href} key={service.title}>
-                <span>
-                  <strong>{service.title}</strong>
-                  <small>{service.description}</small>
-                </span>
-                <span className={styles.typePreview}>
-                  <Image src={service.image} alt="" width={300} height={160} />
-                  <em>Learn more <ArrowUpRight size={14} /></em>
-                </span>
-                <b>{String(index + 1).padStart(2, "0")}</b>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className={styles.process} aria-labelledby="process-title">
-          <p className={styles.kicker}>Our process</p>
-          <h2 id="process-title">How We Build Your Plan</h2>
-          <div className={styles.processGrid}>
-            {processSteps.map((step, index) => (
-              <article className={styles.processCard} key={step.title}>
-                <span>{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-                <div>
-                  {step.tags.map((tag) => (
-                    <small key={tag}>{tag}</small>
-                  ))}
+      <section className={styles.section} id="nos-services" aria-labelledby="services-offers-title">
+        <div className={styles.shell}>
+          <h2 id="services-offers-title">De quoi avez-vous besoin ?</h2>
+          <div className={styles.offers}>
+            {offers.map((offer) => (
+              <article className={styles.offer} key={offer.id} id={offer.id}>
+                <div className={styles.offerPhoto}>
+                  <Image src={asset(offer.image)} alt="" fill sizes="(max-width: 650px) 92vw, 46vw" />
+                </div>
+                <div className={styles.offerCopy}>
+                  <h3>{offer.title}</h3>
+                  <p>{offer.description}</p>
+                  <Link href={offer.href} className={styles.link}>
+                    {offer.action} <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
                 </div>
               </article>
             ))}
           </div>
-          <Link className={styles.darkButton} href={routes.contact}>
-            Let&apos;s talk <ArrowUpRight size={16} />
-          </Link>
-        </section>
+        </div>
+      </section>
 
-        <ServicePathShowcase projects={projects} />
+      <section className={styles.process} aria-labelledby="services-process-title">
+        <div className={styles.shell}>
+          <h2 id="services-process-title">Comment se passe l’accompagnement ?</h2>
+          <ol className={styles.steps} role="list">
+            {steps.map((step) => (
+              <li className={styles.step} id={step.id} key={step.id}>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-        <section className={styles.faq} aria-labelledby="faq-title">
-          <h2 id="faq-title">Questions About Our Service</h2>
-          <p>Clear answers to common questions about scope, process, and travel coordination.</p>
-          <div className={styles.faqGrid}>
-            {faqs.map((question, index) => (
-              <article className={styles.faqItem} key={question}>
-                <h3>{question}</h3>
-                <button type="button" aria-label={`Open answer for ${question}`}>
-                  {index === 0 ? <Minus size={15} /> : <Plus size={15} />}
-                </button>
-                {index === 0 ? (
-                  <p>
-                    We start with your goal, budget, deadline, and documents, then recommend only the options that match your real situation.
-                  </p>
-                ) : null}
-              </article>
+      <section className={styles.section} aria-labelledby="services-faq-title">
+        <div className={styles.shell + " " + styles.faq}>
+          <h2 id="services-faq-title">Questions fréquentes</h2>
+          <div className={styles.questions}>
+            {faqs.map(({ question, answer }) => (
+              <details key={question} className={styles.question}>
+                <summary>{question} <ChevronDown size={20} aria-hidden="true" /></summary>
+                <p>{answer}</p>
+              </details>
             ))}
           </div>
-        </section>
-
-        <section className={styles.cta}>
-          <Image src={asset("airport.webp")} alt="" width={1280} height={520} />
-          <div>
-            <h2>Let&apos;s Explore the Right Approach.</h2>
-            <p>Every project begins with listening. Share your goals and we will prepare the service path that fits.</p>
-            <Link className={styles.darkButton} href={routes.contact}>
-              Let&apos;s talk <ArrowUpRight size={16} />
-            </Link>
-          </div>
-        </section>
-      </div>
-    </MotionPageShell>
+          <Link href={routes.contact} className={styles.button}>
+            Poser une autre question <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+      <SiteBlocks blocks={copy.blocks} />
+    </div>
   );
 }

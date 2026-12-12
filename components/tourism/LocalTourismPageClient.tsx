@@ -1,22 +1,24 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
-import { Award, Check, Compass, Phone, Send, Star } from "lucide-react";
+import { CatalogHero, CatalogOffer } from "./Catalog";
+import { useRef, useState } from "react";
+import { Award, Check, Compass, Phone, Send } from "lucide-react";
 import { MotionPageShell } from "@/components/ui/MotionPageShell";
 import { useInquiryForm, tourismInquirySchema, TourismInquiryFields } from "@/components/inquiry/useInquiryForm";
 import { createWhatsappLink } from "@/lib/whatsapp";
-import { asset, localTours } from "@/lib/site-data";
+import { asset } from "@/lib/site-data";
+import type { Package } from "@/types";
 import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { PageHero } from "@/components/ui/PageHero";
-import { createClient } from "@/lib/supabase/client";
+import { submitOfferInquiry } from "@/lib/offers/inquiry-client";
+import styles from "@/app/tourism/TourismPage.module.css";
 
-export default function LocalTourismPageClient() {
-  const [selectedTour, setSelectedTour] = useState(localTours[0].id);
-  const { register, handleSubmit, formState: { errors }, setSubmitted, submitted, getValues, reset } = useInquiryForm(
+export default function LocalTourismPageClient({ localTours, copy, agency }: { localTours: Package[]; copy: { title: string; description: string }; agency: { name: string; whatsapp: string } }) {
+  const bookableOffers = localTours.filter((offer) => offer.acceptingInquiries !== false);
+  const [selectedTour, setSelectedTour] = useState(bookableOffers[0]?.id ?? "");
+  const offerInput = useRef<HTMLSelectElement>(null);
+  const { register, handleSubmit, formState: { errors, isSubmitting }, setSubmitted, submitted, getValues, reset } = useInquiryForm(
     tourismInquirySchema,
     {
       defaultValues: {
@@ -32,33 +34,28 @@ export default function LocalTourismPageClient() {
 
   const handleSelectTour = (tourId: string) => {
     setSelectedTour(tourId);
+    offerInput.current?.focus({ preventScroll: true });
     // Scroll down to form
     const formSection = document.getElementById("inquiry-form-section");
     if (formSection) {
-      formSection.scrollIntoView({ behavior: "smooth" });
+      formSection.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
   };
 
-  const activeTourObj = localTours.find(t => t.id === selectedTour) || localTours[0];
+  const activeTourObj = bookableOffers.find((t) => t.id === selectedTour) || bookableOffers[0];
+
+  const [submitError, setSubmitError] = useState("");
 
   const onSubmit = async (data: TourismInquiryFields) => {
-    // Save inquiry to Supabase
-    const supabase = createClient();
-    const { error: dbError } = await supabase.from("inquiries").insert({
-      name: data.name,
-      phone: data.phone,
-      email: data.email || null,
-      service_type: "tourism_local",
-      destination_or_package: `Circuit: ${activeTourObj.title} (${data.date}, ${data.travelers} voyageurs)`,
-      message: data.notes || null,
-      preferred_contact: "whatsapp",
-    });
-
-    if (dbError) {
-      console.error("Failed to save inquiry to database:", dbError);
+    if (!activeTourObj) return;
+    setSubmitError("");
+    const error = await submitOfferInquiry(activeTourObj.id, data, data.date, data.travelers);
+    if (error) {
+      setSubmitError(error);
+      return;
     }
 
-    let message = `Bonjour Land Travel, je souhaite me renseigner sur le circuit local :\n`;
+    let message = `Bonjour ${agency.name}, je souhaite me renseigner sur le circuit local :\n`;
     message += `• Circuit : ${activeTourObj.title}\n`;
     message += `• Nom Complet : ${data.name}\n`;
     message += `• E-mail : ${data.email}\n`;
@@ -69,100 +66,45 @@ export default function LocalTourismPageClient() {
       message += `• Précisions : ${data.notes}\n`;
     }
 
-    const whatsappUrl = createWhatsappLink(message);
-    window.open(whatsappUrl, "_blank");
+    const whatsappUrl = createWhatsappLink(message, agency.whatsapp);
+    if (agency.whatsapp) window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
 
   return (
-    <MotionPageShell>
-      {/* Hero Header */}
-      <PageHero
-        title="Tourisme Local & Circuits d'Aventure"
-        subtitle="Partez à la rencontre des paysages grandioses de notre terroir. Désert saharien, cités impériales chargées d'histoire et randonnées sauvages vous attendent."
-        backgroundImage={asset("local-desert-sunset.webp")}
-        overlayColor="bg-black/40"
+    <MotionPageShell className={styles.catalog + " " + styles.localCatalog}>
+      <CatalogHero
+        title={copy.title || "Circuits en Algérie"}
+        description={copy.description || "Du bivouac à Djanet aux randonnées du Djurdjura, découvrez nos circuits accompagnés en Algérie."}
+        image={asset("tourism-djanet-cover.webp")}
+        imageAlt="Paysage rocheux et dunes près de Djanet dans le Sahara algérien"
+        action="Voir les circuits"
+        offersId="circuits-algerie"
+        quoteId="inquiry-form-section"
       />
 
-      {/* Main Content Grid */}
-      <Container className="py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {localTours.map((tour) => (
-            <Card key={tour.id} className="flex flex-col h-full bg-white border border-border rounded-3xl" hoverable={true}>
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/10">
-                <Image
-                  src={tour.image}
-                  alt={tour.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute top-4 left-4 z-10 flex gap-2">
-                  <Badge variant="orange">Local</Badge>
-                  <Badge variant="outline" className="bg-white/95 backdrop-blur-sm">{tour.duration}</Badge>
-                </div>
-              </div>
-              <div className="flex flex-col flex-grow p-6 md:p-8">
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-xs uppercase font-extrabold tracking-widest text-orange">
-                    Circuit Découverte
-                  </span>
-                  <div className="flex gap-0.5 text-yellow">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={14} className="fill-current text-orange" />
-                    ))}
-                  </div>
-                </div>
-                
-                <h3 className="text-xl md:text-2xl font-bold text-text mb-3">
-                  {tour.title}
-                </h3>
-                
-                <p className="text-sm md:text-base text-muted mb-6 line-clamp-3">
-                  {tour.description}
-                </p>
-                
-                <div className="mb-6">
-                  <h4 className="text-xs uppercase tracking-wider font-extrabold text-text mb-3">
-                    Prestations Incluses :
-                  </h4>
-                  <ul className="space-y-2">
-                    {tour.details.map((detail, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-sm text-muted">
-                        <Check size={16} className="text-orange shrink-0 mt-0.5" />
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-6 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-auto">
-                  <div>
-                    <span className="block text-[10px] uppercase tracking-wider text-muted font-bold">
-                      Tarif indicatif
-                    </span>
-                    <span className="text-xl md:text-2xl font-extrabold text-orange">
-                      {tour.price}
-                    </span>
-                  </div>
-                  
-                  <Button
-                    onClick={() => handleSelectTour(tour.id)}
-                    variant="secondary"
-                    size="md"
-                    className="w-full sm:w-auto"
-                  >
-                    Réserver / Se renseigner
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          ))}
+      <section className={styles.catalogSection} id="circuits-algerie" aria-labelledby="local-offers-title">
+        <div className={styles.shell}>
+          <header className={styles.catalogHeading}>
+            <h2 id="local-offers-title">Choisir un circuit</h2>
+            <p>Comparez la durée et le tarif indicatif de chaque itinéraire. Ouvrez le programme pour voir les prestations.</p>
+          </header>
+          <div className={styles.catalogGrid}>
+            {!localTours.length && <p>Aucun circuit n’est actuellement publié.</p>}
+            {localTours.map((tour) => (
+              <CatalogOffer
+                key={tour.id}
+                offer={tour}
+                quoteId="inquiry-form-section"
+                onSelect={() => handleSelectTour(tour.id)}
+              />
+            ))}
+          </div>
         </div>
-      </Container>
+      </section>
 
       {/* Inquiry Form Section */}
-      <section className="py-20 bg-cream/20 border-t border-border" id="inquiry-form-section">
+      <section className={styles.catalogInquiry} id="inquiry-form-section">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* Left Col - Benefits */}
@@ -213,7 +155,9 @@ export default function LocalTourismPageClient() {
             {/* Right Col - Form */}
             <div className="lg:col-span-7">
               <Card glassmorphic className="p-6 md:p-8 border border-border shadow-premium/5 bg-white rounded-3xl" hoverable={false}>
-                {!submitted ? (
+                {!activeTourObj ? (
+                <p role="status">Aucun circuit n’est actuellement publié.</p>
+              ) : !submitted ? (
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="flex flex-col">
@@ -270,11 +214,12 @@ export default function LocalTourismPageClient() {
                         </label>
                         <select 
                           id="tour"
+                          ref={offerInput}
                           value={selectedTour}
                           onChange={(e) => setSelectedTour(e.target.value)}
                           className="w-full px-4 py-3 rounded-xl border border-border bg-white text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors cursor-pointer"
                         >
-                          {localTours.map((t) => (
+                          {bookableOffers.map((t) => (
                             <option key={t.id} value={t.id}>{t.title}</option>
                           ))}
                         </select>
@@ -332,9 +277,10 @@ export default function LocalTourismPageClient() {
                       )}
                     </div>
 
-                    <Button type="submit" variant="primary" className="w-full shadow-lg">
+                    <Button type="submit" disabled={isSubmitting} variant="primary" className="w-full shadow-lg">
                       <Send size={16} className="mr-2" /> Envoyer ma demande
                     </Button>
+                    {submitError && <p role="alert" className="text-sm text-red-800">{submitError}</p>}
                   </form>
                 ) : (
                   <div className="text-center py-8 flex flex-col items-center">

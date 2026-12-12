@@ -1,23 +1,25 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
-import { Award, Check, Plane, Send, ShieldCheck, Star } from "lucide-react";
+import { CatalogHero, CatalogOffer } from "./Catalog";
+import { useRef, useState } from "react";
+import { Award, Check, Plane, Send, ShieldCheck } from "lucide-react";
 import { MotionPageShell } from "@/components/ui/MotionPageShell";
 import { useInquiryForm, tourismInquirySchema, TourismInquiryFields } from "@/components/inquiry/useInquiryForm";
 import { createWhatsappLink } from "@/lib/whatsapp";
-import { asset, intlPackages } from "@/lib/site-data";
+import { asset } from "@/lib/site-data";
+import type { Package } from "@/types";
 import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { PageHero } from "@/components/ui/PageHero";
-import { createClient } from "@/lib/supabase/client";
+import { submitOfferInquiry } from "@/lib/offers/inquiry-client";
+import styles from "@/app/tourism/TourismPage.module.css";
 
-export default function InternationalTourismPageClient() {
+export default function InternationalTourismPageClient({ intlPackages, copy, agency }: { intlPackages: Package[]; copy: { title: string; description: string }; agency: { name: string; whatsapp: string } }) {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [selectedPkg, setSelectedPkg] = useState(intlPackages[0].id);
-  const { register, handleSubmit, formState: { errors }, setSubmitted, submitted, getValues, reset } = useInquiryForm(
+  const bookableOffers = intlPackages.filter((offer) => offer.acceptingInquiries !== false);
+  const [selectedPkg, setSelectedPkg] = useState(bookableOffers[0]?.id ?? "");
+  const offerInput = useRef<HTMLSelectElement>(null);
+  const { register, handleSubmit, formState: { errors, isSubmitting }, setSubmitted, submitted, getValues, reset } = useInquiryForm(
     tourismInquirySchema,
     {
       defaultValues: {
@@ -31,26 +33,20 @@ export default function InternationalTourismPageClient() {
     }
   );
 
-  const onSubmit = async (data: TourismInquiryFields) => {
-    const activePkgObj = intlPackages.find(p => p.id === selectedPkg) || intlPackages[0];
-    
-    // Save inquiry to Supabase
-    const supabase = createClient();
-    const { error: dbError } = await supabase.from("inquiries").insert({
-      name: data.name,
-      phone: data.phone,
-      email: data.email || null,
-      service_type: "tourism_international",
-      destination_or_package: `Package: ${activePkgObj.title} (${data.date}, ${data.travelers} voyageurs)`,
-      message: data.notes || null,
-      preferred_contact: "whatsapp",
-    });
+  const [submitError, setSubmitError] = useState("");
 
-    if (dbError) {
-      console.error("Failed to save inquiry to database:", dbError);
+  const onSubmit = async (data: TourismInquiryFields) => {
+    const activePkgObj = bookableOffers.find((p) => p.id === selectedPkg) || bookableOffers[0];
+    if (!activePkgObj) return;
+    
+    setSubmitError("");
+    const error = await submitOfferInquiry(activePkgObj.id, data, data.date, data.travelers);
+    if (error) {
+      setSubmitError(error);
+      return;
     }
 
-    let message = `Bonjour Land Travel, je souhaite me renseigner sur le voyage organisé international :\n`;
+    let message = `Bonjour ${agency.name}, je souhaite me renseigner sur le voyage organisé international :\n`;
     message += `• Destination : ${activePkgObj.title}\n`;
     message += `• Nom Complet : ${data.name}\n`;
     message += `• E-mail : ${data.email}\n`;
@@ -61,12 +57,21 @@ export default function InternationalTourismPageClient() {
       message += `• Précisions : ${data.notes}\n`;
     }
 
-    const whatsappUrl = createWhatsappLink(message);
-    window.open(whatsappUrl, "_blank");
+    const whatsappUrl = createWhatsappLink(message, agency.whatsapp);
+    if (agency.whatsapp) window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
 
-  const categories = ["All", "Europe", "Asia", "Tropical", "Adventure"];
+  const categories = [
+    { value: "All", label: "Toutes les destinations" },
+    { value: "Europe", label: "Europe" },
+    { value: "Asia", label: "Asie" },
+    { value: "Tropical", label: "Tropical" },
+    { value: "Adventure", label: "Aventure" },
+  ];
+  for (const category of new Set(intlPackages.map((offer) => offer.category))) {
+    if (!categories.some(({ value }) => value === category)) categories.push({ value: category, label: category });
+  }
 
   const filteredPackages = activeCategory === "All" 
     ? intlPackages 
@@ -74,138 +79,61 @@ export default function InternationalTourismPageClient() {
 
   const handleSelectPkg = (pkgId: string) => {
     setSelectedPkg(pkgId);
+    offerInput.current?.focus({ preventScroll: true });
     const formSection = document.getElementById("intl-inquiry-section");
     if (formSection) {
-      formSection.scrollIntoView({ behavior: "smooth" });
+      formSection.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
   };
 
-  const activePkgObj = intlPackages.find(p => p.id === selectedPkg) || intlPackages[0];
+  const activePkgObj = bookableOffers.find((p) => p.id === selectedPkg) || bookableOffers[0];
 
   return (
-    <MotionPageShell>
-      {/* Hero Header */}
-      <PageHero
-        title="Destinations de Rêve & Voyages Organisés"
-        subtitle="Des plages sauvages des Maldives aux ruelles néons de Tokyo, en passant par les safaris du Serengeti, envolez-vous vers la destination de vos rêves en toute sérénité."
-        backgroundImage={asset("intl-maldives-resort.webp")}
-        overlayColor="bg-black/40"
+    <MotionPageShell className={styles.catalog + " " + styles.internationalCatalog}>
+      <CatalogHero
+        title={copy.title || "Séjours à l’étranger"}
+        description={copy.description || "Des lagons des Maldives aux temples du Japon, comparez nos séjours organisés et leurs prestations."}
+        image={asset("intl-maldives-resort.webp")}
+        imageAlt="Villas sur pilotis au-dessus d’un lagon des Maldives"
+        action="Voir les séjours"
+        offersId="sejours-internationaux"
+        quoteId="intl-inquiry-section"
       />
 
-      {/* Categories Filter Menu */}
-      <Container className="py-12">
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
-                activeCategory === category
-                  ? "bg-primary text-white shadow-md shadow-primary/20"
-                  : "bg-primary/5 text-primary hover:bg-primary/10 border border-transparent"
-              }`}
-            >
-              {category === "All" ? "Toutes les destinations" : category}
-            </button>
-          ))}
+      <section className={styles.catalogSection} id="sejours-internationaux" aria-labelledby="international-offers-title">
+        <div className={styles.shell}>
+          <header className={styles.catalogHeading}>
+            <h2 id="international-offers-title">Trouver un séjour</h2>
+            <p>Filtrez les offres puis comparez les tarifs, les durées et le détail des prestations.</p>
+          </header>
+          <div className={styles.catalogFilters} role="group" aria-label="Filtrer les séjours">
+            {categories.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={activeCategory === value}
+                aria-controls="catalog-results" onClick={() => setActiveCategory(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className={styles.catalogCount} role="status">
+            {filteredPackages.length} {filteredPackages.length === 1 ? "séjour" : "séjours"}
+          </p>
+          <div className={styles.catalogGrid} id="catalog-results">
+            {!filteredPackages.length && <p>Aucun séjour ne correspond à la sélection.</p>}
+            {filteredPackages.map((pkg) => (
+              <CatalogOffer
+                key={pkg.id}
+                offer={pkg}
+                category={categories.find(({ value }) => value === pkg.category)?.label}
+                quoteId="intl-inquiry-section"
+                onSelect={() => handleSelectPkg(pkg.id)}
+              />
+            ))}
+          </div>
         </div>
-
-        {/* Packages Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredPackages.map((pkg) => (
-            <Card key={pkg.id} className="flex flex-col h-full bg-white border border-border rounded-3xl" hoverable={true}>
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/10">
-                <Image
-                  src={pkg.image}
-                  alt={pkg.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute top-4 left-4 z-10 flex gap-2">
-                  <Badge variant="primary">{pkg.category}</Badge>
-                  <Badge variant="outline" className="bg-white/95 backdrop-blur-sm">{pkg.duration}</Badge>
-                </div>
-              </div>
-              
-              <div className="flex flex-col flex-grow p-6">
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-xs uppercase font-extrabold tracking-widest text-primary">
-                    Vol Régulier Inclus
-                  </span>
-                  <div className="flex gap-0.5 text-yellow">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} className="fill-current text-orange" />
-                    ))}
-                  </div>
-                </div>
-                
-                <h3 className="text-xl font-bold text-text mb-3">
-                  {pkg.title}
-                </h3>
-                
-                <p className="text-sm text-muted mb-6 line-clamp-3">
-                  {pkg.description}
-                </p>
-                
-                <div className="mb-6">
-                  <h4 className="text-xs uppercase tracking-wider font-extrabold text-text mb-2.5">
-                    Points Forts du Voyage :
-                  </h4>
-                  <ul className="space-y-1.5 mb-5">
-                    {pkg.details.map((detail, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-muted">
-                        <Check size={14} className="text-primary shrink-0 mt-0.5" />
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  
-                  {pkg.inclusions && (
-                    <div className="bg-primary/5 p-4 rounded-xl border border-primary/10">
-                      <span className="block text-[9px] uppercase tracking-wider font-extrabold text-muted mb-2">
-                        Compris dans le tarif
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {pkg.inclusions.map((inc, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[10px] bg-white border border-border px-2 py-0.5 rounded font-semibold text-text"
-                          >
-                            ✓ {inc}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="pt-5 border-t border-border flex items-center justify-between mt-auto">
-                  <div>
-                    <span className="block text-[10px] uppercase tracking-wider text-muted font-bold">
-                      Tarif tout compris
-                    </span>
-                    <span className="text-xl font-extrabold text-primary">
-                      {pkg.price}
-                    </span>
-                  </div>
-                  
-                  <Button
-                    onClick={() => handleSelectPkg(pkg.id)}
-                    variant="primary"
-                    size="sm"
-                  >
-                    Demander un devis
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </Container>
+      </section>
 
       {/* Inquiry Form Section */}
-      <section className="py-20 bg-cream/20 border-t border-border" id="intl-inquiry-section">
+      <section className={styles.catalogInquiry} id="intl-inquiry-section">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* Left Col - Benefits */}
@@ -256,7 +184,9 @@ export default function InternationalTourismPageClient() {
             {/* Right Col - Form */}
             <div className="lg:col-span-7">
               <Card glassmorphic className="p-6 md:p-8 border border-border shadow-premium/5 bg-white rounded-3xl" hoverable={false}>
-                {!submitted ? (
+                {!activePkgObj ? (
+                <p role="status">Aucun séjour ne correspond à la sélection.</p>
+              ) : !submitted ? (
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="flex flex-col">
@@ -313,11 +243,12 @@ export default function InternationalTourismPageClient() {
                         </label>
                         <select 
                           id="pkg"
+                          ref={offerInput}
                           value={selectedPkg}
                           onChange={(e) => setSelectedPkg(e.target.value)}
                           className="w-full px-4 py-3 rounded-xl border border-border bg-white text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors cursor-pointer"
                         >
-                          {intlPackages.map((p) => (
+                          {bookableOffers.map((p) => (
                             <option key={p.id} value={p.id}>{p.title}</option>
                           ))}
                         </select>
@@ -375,9 +306,10 @@ export default function InternationalTourismPageClient() {
                       )}
                     </div>
 
-                    <Button type="submit" variant="primary" className="w-full shadow-lg">
+                    <Button type="submit" disabled={isSubmitting} variant="primary" className="w-full shadow-lg">
                       <Send size={16} className="mr-2" /> Envoyer ma demande de voyage
                     </Button>
+                    {submitError && <p role="alert" className="text-sm text-red-800">{submitError}</p>}
                   </form>
                 ) : (
                   <div className="text-center py-8 flex flex-col items-center">

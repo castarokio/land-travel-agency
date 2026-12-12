@@ -1,35 +1,31 @@
-"use client";
-
-import React from "react";
-import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { ChevronRight, FlaskConical, Search } from "lucide-react";
+import styles from "./admin.module.css";
 
 interface TopbarProps {
   title: string;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  placeholder?: string;
+  placeholder: string;
+  isDemo: boolean;
 }
 
-export default function AdminTopbar({
-  title,
-  searchQuery,
-  onSearchChange,
-  placeholder = "Rechercher..."
-}: TopbarProps) {
+export default function AdminTopbar({ title, searchQuery, onSearchChange, placeholder, isDemo }: TopbarProps) {
   return (
-    <header className="h-[70px] bg-white border-b border-[#E9E9E9] flex items-center justify-between px-8 sticky top-0 z-20 font-sans">
-      <h2 className="text-xl font-bold text-[#111111]">{title}</h2>
-      
-      <div className="relative w-full max-w-[290px]">
-        <Search className="absolute left-3 top-1/2 h-[16px] w-[16px] -translate-y-1/2 text-muted-foreground" strokeWidth={2} />
-        <Input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={placeholder}
-          className="h-10 w-full rounded-lg border border-[#E9E9E9] bg-white pl-10 pr-4 text-xs outline-none transition-all duration-150 focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
-        />
+    <header className={styles.topbar}>
+      <div className={styles.breadcrumb}>
+        <span>Administration</span><ChevronRight size={14} aria-hidden="true" /><strong>{title}</strong>
+      </div>
+      <div className={styles.topbarTools}>
+        {placeholder && <label className={styles.search}>
+          <span className={styles.visuallyHidden}>{placeholder}</span>
+          <Search size={17} aria-hidden="true" />
+          <input type="search" value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} placeholder="Rechercher" title={placeholder} />
+        </label>}
+        {isDemo && (
+          <span className={styles.demoNotice} title="Aperçu local. Les modifications du catalogue sont enregistrées sur cet ordinateur.">
+            <FlaskConical size={14} aria-hidden="true" /><span>Mode démonstration</span>
+          </span>
+        )}
       </div>
     </header>
   );

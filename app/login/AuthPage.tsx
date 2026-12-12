@@ -4,10 +4,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Compass, Eye, GraduationCap, Heart, Loader2, Mail, ShieldCheck, User } from "lucide-react";
+import { ArrowLeft, Compass, LockKeyhole, GraduationCap, Heart, Loader2, Mail, ShieldCheck, User } from "lucide-react";
 import styles from "./login.module.css";
 import { createClient } from "@/lib/supabase/client";
 
@@ -15,13 +14,12 @@ type AuthMode = "login" | "signup";
 type ServiceId = "study" | "tourism" | "omra";
 
 const services: Array<{ id: ServiceId; label: string; icon: typeof GraduationCap }> = [
-  { id: "study", label: "Study", icon: GraduationCap },
-  { id: "tourism", label: "Tourism", icon: Compass },
+  { id: "study", label: "Études", icon: GraduationCap },
+  { id: "tourism", label: "Tourisme", icon: Compass },
   { id: "omra", label: "Omra", icon: Heart },
 ];
 
 export function AuthPage({ initialMode = "login", admin = false }: { initialMode?: AuthMode; admin?: boolean }) {
-  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState(admin ? "" : "");
@@ -36,23 +34,23 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
   const isSignup = !admin && mode === "signup";
   const loadingMessages = isSignup
     ? [
-        "Creating your account...",
-        "Preparing your secure portal...",
-        "Building your first checklist...",
-        "Your space is ready.",
+        "Création du compte…",
+        "Préparation de votre espace…",
+        "Préparation de votre dossier…",
+        "Votre espace est prêt.",
       ]
     : admin
     ? [
-        "Verifying admin credentials...",
-        "Creating secure admin session...",
-        "Loading control panel...",
-        "Admin panel ready.",
+        "Vérification des identifiants…",
+        "Ouverture de la session…",
+        "Chargement de l’administration…",
+        "Espace administrateur prêt.",
       ]
     : [
-        "Securing your session...",
-        "Checking your profile...",
-        "Opening your travel portal...",
-        "Welcome back.",
+        "Connexion en cours…",
+        "Vérification de votre profil…",
+        "Ouverture de votre espace…",
+        "Bienvenue.",
       ];
 
   const handleModeChange = (nextMode: AuthMode) => {
@@ -132,12 +130,18 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
         }
       }
 
-      // Succeeded! Run the loading animation
+      const params = new URLSearchParams(window.location.search);
+      const requestedPage = params.get("redirectTo");
+      const destination = admin || (!isSignup && requestedPage === "/admin") ? "/admin" : "/portal";
+      const section = destination === "/admin" ? params.get("section") : null;
+      const nextPage = section ? destination + "?" + new URLSearchParams({ section }) : destination;
+
+      // Show progress before navigating.
       const interval = window.setInterval(() => {
         setLoadingStep((step) => {
           if (step >= 3) {
             window.clearInterval(interval);
-            window.setTimeout(() => router.push(admin ? "/admin" : "/portal"), 350);
+            window.setTimeout(() => window.location.replace(nextPage), 350);
             return step;
           }
           return step + 1;
@@ -152,14 +156,14 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
 
   return (
     <main className={styles.page}>
-      <Link className={styles.backHome} href="/" aria-label="Back to home">
+      <Link className={styles.backHome} href="/" aria-label="Retour à l’accueil">
         <ArrowLeft size={20} />
-        <span>Home</span>
+        <span>Accueil</span>
       </Link>
-      <section className={styles.frame} aria-label="Land Travel authentication">
+      <section className={styles.frame} aria-label="Authentification Land Travel">
         <div className={styles.formPanel}>
           <div className={styles.formInner}>
-            <Link className={styles.brand} href="/" aria-label="Land Travel home">
+            <Link className={styles.brand} href="/" aria-label="Accueil Land Travel">
               <span className={styles.brandMark}>
                 <Image src="/assets/landtravel-logo.png" alt="" width={1254} height={1254} priority />
               </span>
@@ -167,32 +171,32 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
             </Link>
 
             <div className={styles.heading}>
-              <h1>{admin ? "Admin Control Panel" : isSignup ? "Start Your Journey!" : "Welcome Back Traveler!"}</h1>
+              <h1>{admin ? "Espace administrateur" : isSignup ? "Créer un compte" : "Se connecter"}</h1>
               <p>
                 {admin
-                  ? "Sign in with your admin email and password"
+                  ? "Saisissez vos identifiants administrateur."
                   : isSignup
-                    ? "Create your client portal in a few seconds"
-                    : "We are happy to see you again"}
+                    ? "Créez votre compte pour accéder à votre espace client."
+                    : "Accédez à votre espace client Land Travel."}
               </p>
             </div>
 
             {admin ? (
-              <div className={styles.segmented} aria-label="Admin access mode">
+              <div className={styles.segmented} aria-label="Mode administrateur">
                 <button className={styles.segmentActive} type="button" aria-pressed="true">
                   <ShieldCheck size={16} aria-hidden="true" />
-                  Admin access
+                  Accès administrateur
                 </button>
               </div>
             ) : (
-              <div className={styles.segmented} aria-label="Authentication mode">
+              <div className={styles.segmented} aria-label="Mode d’authentification">
                 <button
                   className={!isSignup ? styles.segmentActive : ""}
                   type="button"
                   onClick={() => handleModeChange("login")}
                   aria-pressed={!isSignup}
                 >
-                  Sign in
+                  Connexion
                 </button>
                 <button
                   className={isSignup ? styles.segmentActive : ""}
@@ -200,7 +204,7 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
                   onClick={() => handleModeChange("signup")}
                   aria-pressed={isSignup}
                 >
-                  Sign Up
+                  Inscription
                 </button>
               </div>
             )}
@@ -208,7 +212,7 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
             {/* Error Message Box */}
             {errorMsg && (
               <div style={{
-                color: "#ef4444",
+                color: "#9a2025",
                 backgroundColor: "rgba(239, 68, 68, 0.08)",
                 border: "1px solid rgba(239, 68, 68, 0.16)",
                 borderRadius: "12px",
@@ -225,7 +229,7 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
             {/* Success Message Box */}
             {successMsg && (
               <div style={{
-                color: "#10b981",
+                color: "#166343",
                 backgroundColor: "rgba(16, 185, 129, 0.08)",
                 border: "1px solid rgba(16, 185, 129, 0.16)",
                 borderRadius: "12px",
@@ -252,46 +256,46 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
                 >
                   {isSignup ? (
                     <label className={styles.field}>
-                      <span className={styles.srOnly}>Full name</span>
+                      <span className={styles.fieldLabel}>Nom complet</span>
                       <input
                         type="text"
                         required
                         value={name}
                         onChange={(event) => setName(event.target.value)}
-                        placeholder="Enter your full name"
+                        placeholder="Votre nom complet"
                       />
                       <User size={18} aria-hidden="true" />
                     </label>
                   ) : null}
 
                   <label className={styles.field}>
-                    <span className={styles.srOnly}>{admin ? "Admin email" : "Email"}</span>
+                    <span className={styles.fieldLabel}>{admin ? "E-mail administrateur" : "Email"}</span>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
-                      placeholder={admin ? "Enter admin email" : "Enter your email"}
+                      placeholder={admin ? "Adresse e-mail administrateur" : "Votre adresse e-mail"}
                       autoComplete={admin ? "username" : "email"}
                     />
                     <Mail size={18} aria-hidden="true" />
                   </label>
 
                   <label className={styles.field}>
-                    <span className={styles.srOnly}>Password</span>
+                    <span className={styles.fieldLabel}>Mot de passe</span>
                     <input
                       type="password"
                       required
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      placeholder={isSignup ? "Create your password" : "Enter your password"}
+                      placeholder={isSignup ? "Choisissez un mot de passe" : "Votre mot de passe"}
                       autoComplete={admin ? "current-password" : isSignup ? "new-password" : "current-password"}
                     />
-                    <Eye size={18} aria-hidden="true" />
+                    <LockKeyhole size={18} aria-hidden="true" />
                   </label>
 
                   {isSignup ? (
-                    <div className={styles.serviceGrid} aria-label="Choose your main project">
+                    <div className={styles.serviceGrid} aria-label="Choisissez votre projet principal">
                       {services.map((service) => {
                         const Icon = service.icon;
                         const isSelected = selectedService === service.id;
@@ -314,9 +318,9 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
                     <div className={styles.formMeta}>
                       <span className={styles.remember}>
                         <input type="checkbox" checked readOnly />
-                        <span>Protected admin session</span>
+                        <span>Session administrateur protégée</span>
                       </span>
-                      <Link href="/">Back to site</Link>
+                      <Link href="/">Retour au site</Link>
                     </div>
                   ) : (
                     <div className={styles.formMeta}>
@@ -326,20 +330,20 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
                           checked={remember}
                           onChange={(event) => setRemember(event.target.checked)}
                         />
-                        <span>Remember me</span>
+                        <span>Rester connecté</span>
                       </label>
-                      <Link href="/contact">Forgot Password?</Link>
+                      <Link href="/contact">Aide à la connexion</Link>
                     </div>
                   )}
 
                   <button className={styles.loginButton} type="submit">
-                    {admin ? "Open admin panel" : isSignup ? "Create account" : "Login"}
+                    {admin ? "Ouvrir l’administration" : isSignup ? "Créer mon compte" : "Me connecter"}
                   </button>
 
                   <p className={styles.demoNote}>
                     {admin
-                      ? "Use your Supabase admin account credentials."
-                      : "Account verification may be required depending on Supabase settings."}
+                      ? "Utilisez les identifiants de votre compte administrateur."
+                      : "Selon votre compte, une confirmation par e-mail peut être nécessaire."}
                   </p>
                 </motion.form>
               ) : (
@@ -374,13 +378,13 @@ export function AuthPage({ initialMode = "login", admin = false }: { initialMode
           </div>
         </div>
 
-        <aside className={styles.visualPanel} aria-label="Land Travel visual">
+        <aside className={styles.visualPanel} aria-label="Présentation de Land Travel">
           <Image src="/assets/login-blue-silk.png" alt="" fill priority sizes="(max-width: 860px) 100vw, 50vw" />
           <div className={styles.notice}>
             <p>
-              © 2026 Land Travel. All rights reserved.
+              © 2026 Land Travel. Tous droits réservés.
               <br />
-              One secure portal for study, tourism, and Omra requests.
+              Votre espace pour les demandes d’études, de tourisme et d’Omra.
             </p>
           </div>
         </aside>

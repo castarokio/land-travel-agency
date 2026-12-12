@@ -1,0 +1,76 @@
+:root {
+  --land-ink: #112340;
+  --land-copy: #3f5067;
+  --land-blue: #1257bd;
+  --land-blue-hover: #0d479e;
+  --land-navy: #102b4d;
+  --land-sky: #f1f7fe;
+  --land-border: #d7e3f1;
+  --land-white: #ffffff;
+}
+
+.land-public,
+.land-workspace {
+  --primary: var(--land-blue);
+  --primary-dark: var(--land-blue-hover);
+  --primary-foreground: var(--land-white);
+  --text: var(--land-ink);
+  --border: var(--land-border);
+  --muted-foreground: var(--land-copy);
+}
+
+.land-public .site-header {
+  border-bottom-color: var(--land-border);
+}
+
+.land-public .route-breadcrumb-shell {
+  background: var(--land-sky);
+  border-color: var(--land-border);
+}
+
+.land-public .route-breadcrumb {
+  color: var(--land-ink);
+}
+
+.land-public .route-breadcrumb-item span {
+  color: var(--land-copy);
+}
+
+.land-public .section-label {
+  color: var(--land-blue);
+  font-weight: 800;
+}
+
+.land-public :is(a, button, summary, input, select, textarea):focus-visible,
+.land-workspace :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--land-blue);
+  outline-offset: 3px;
+}
+
+.land-workspace {
+  min-height: 100vh;
+  background: var(--land-sky);
+  color: var(--land-ink);
+}
+
+.portal-workspace [id] {
+  scroll-margin-top: 18px;
+}
+
+.site-draft-banner {
+  position: fixed;
+  z-index: 200;
+  inset: auto 12px 12px auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 13px;
+  background: #151a30;
+  color: white;
+  border-radius: 10px;
+  font-size: .83rem;
+  box-shadow: 0 4px 25px #0c16363a;
+}
+.site-draft-banner button { color: white; text-decoration: underline; cursor: pointer; }

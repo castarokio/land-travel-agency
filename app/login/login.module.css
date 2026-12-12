@@ -107,7 +107,7 @@
 
 .heading p {
   margin: 8px 0 0;
-  color: #8a8d93;
+  color: #49556a;
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 0;
@@ -194,7 +194,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  color: #7e8289;
+  color: #49556a;
   font-size: 14px;
 }
 
@@ -277,7 +277,7 @@
 
 .demoNote {
   margin: 8px 0 0;
-  color: #8a8d93;
+  color: #49556a;
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
@@ -463,4 +463,23 @@
     justify-items: start;
     padding: 0 18px;
   }
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 5px;
+  color: #27354c;
+  font-size: 0.9375rem;
+  font-weight: 750;
+}
+
+.field svg {
+  top: auto;
+  bottom: 20px;
+  transform: none;
+}
+
+.page :is(a, button, input):focus-visible {
+  outline: 3px solid #174e8c;
+  outline-offset: 3px;
 }

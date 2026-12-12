@@ -1,3 +1,4 @@
+import { defaultWebsite } from "@/lib/site-editor/model";
 import { Hero } from "@/components/home/Hero";
 import { HomeTextSplit } from "@/components/home/HomeTextSplit";
 import { Services } from "@/components/home/Initiatives";
@@ -15,7 +16,7 @@ export function HomePage() {
   return (
     <>
       <HomeTextSplit />
-      <Hero />
+      <Hero content={defaultWebsite.home.hero} />
       <QuickServiceSelector />
       <Proof />
       <Services />

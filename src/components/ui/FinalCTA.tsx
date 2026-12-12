@@ -29,10 +29,10 @@ export function FinalCTA({
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-fit mx-auto">
-            <Link href={primaryHref} className="button" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+            {primaryLabel && primaryHref && <Link href={primaryHref} className="button" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
               <span>{primaryLabel}</span>
               <ArrowRight size={15} />
-            </Link>
+            </Link>}
 
             {secondaryLabel && secondaryHref && (
               <Link href={secondaryHref} className="button" style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--text)" }}>

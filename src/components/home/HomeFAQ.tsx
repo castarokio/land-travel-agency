@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
-import { homeFaqs } from "@/data/faqs";
+import type { FAQ } from "@/types";
 
-export function HomeFAQ() {
+export function HomeFAQ({ items }: { items: FAQ[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const toggleFAQ = (index: number) => {
@@ -12,7 +12,7 @@ export function HomeFAQ() {
   };
 
   return (
-    <section className="section-space home-faq-section" style={{ background: "var(--cream)" }}>
+    <section className="section-space home-faq-section">
       <div className="container" style={{ maxWidth: "860px", margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: "48px" }}>
           <p className="section-label">Questions Fréquentes</p>
@@ -20,7 +20,7 @@ export function HomeFAQ() {
         </div>
 
         <div className="initiatives-accordion">
-          {homeFaqs.map((faq, index) => {
+          {items.map((faq, index) => {
             const isOpen = index === activeIndex;
 
             return (
@@ -48,7 +48,7 @@ export function HomeFAQ() {
                   }}
                 >
                   <div className="initiative-panel" style={{ minHeight: 0, paddingBottom: "16px" }}>
-                    <p style={{ color: "var(--muted)", fontSize: "14px", lineHeight: "1.6" }}>
+                    <p>
                       {faq.answer}
                     </p>
                   </div>
